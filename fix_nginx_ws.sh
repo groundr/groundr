@@ -1,0 +1,48 @@
+#!/bin/bash
+# Fix nginx config to support WebSocket connections
+
+cat > /etc/nginx/sites-available/groundr << 'EOF'
+server {
+    server_name groundrai.com www.groundrai.com;
+    client_max_body_size 10M;
+
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+
+    location /ws/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400s;
+        proxy_send_timeout 86400s;
+    }
+
+    listen 443 ssl;
+    ssl_certificate /etc/letsencrypt/live/groundrai.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/groundrai.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+}
+
+server {
+    if ($host = groundrai.com) {
+        return 301 https://$host$request_uri;
+    }
+    listen 80;
+    server_name groundrai.com www.groundrai.com;
+    return 404;
+}
+EOF
+
+nginx -t && systemctl reload nginx && echo "NGINX WebSocket config applied successfully"

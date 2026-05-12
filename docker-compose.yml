@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  rnp-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://rnp_user:rnp_password@db:5432/rnp_db
+      - ENABLE_OPENAI=${ENABLE_OPENAI:-false}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ENABLE_ANTHROPIC=${ENABLE_ANTHROPIC:-false}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - ENABLE_GOOGLE=${ENABLE_GOOGLE:-false}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=rnp_user
+      - POSTGRES_PASSWORD=rnp_password
+      - POSTGRES_DB=rnp_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

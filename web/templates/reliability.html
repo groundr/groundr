@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Public AI model reliability dashboard — see which AI models are most trustworthy in which domains, powered by Groundr's verification data.">
+  <title>Model Reliability — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- NAV -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/#how-it-works">Protocol</a>
+        <a href="/documentation">Docs</a>
+        <a href="/reliability" class="active">Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise">Enterprise</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost" style="padding:6px 16px;font-size:13px;">Login</a>
+          <a href="/signup" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="enterprise-hero fade-up">
+      <div class="section-label">Model Intelligence</div>
+      <h1>AI Model <strong>Reliability</strong> Dashboard</h1>
+      <p>Real-time reliability data from Groundr's verification runs. See which AI models are most trustworthy — and where they fail.</p>
+    </header>
+
+    <!-- STATS -->
+    <section class="stats-bar fade-up" id="summary-bar">
+      <div class="stat-item">
+        <span class="stat-number" id="s-verifications">—</span>
+        <span class="stat-label">Total Verifications</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="s-disagreements">—</span>
+        <span class="stat-label">Disagreements Caught</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="s-models">—</span>
+        <span class="stat-label">Models Tracked</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="s-status">—</span>
+        <span class="stat-label">System Status</span>
+      </div>
+    </section>
+
+    <!-- DOMAIN FILTER -->
+    <section style="padding-top: 0; padding-bottom: 32px;">
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:13px; color:var(--muted);">Filter by domain:</span>
+        <button class="btn btn-ghost domain-btn active-domain" data-domain="all" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('all',this)">All</button>
+        <button class="btn btn-ghost domain-btn" data-domain="health" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('health',this)">Health</button>
+        <button class="btn btn-ghost domain-btn" data-domain="finance" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('finance',this)">Finance</button>
+        <button class="btn btn-ghost domain-btn" data-domain="science" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('science',this)">Science</button>
+        <button class="btn btn-ghost domain-btn" data-domain="technology" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('technology',this)">Technology</button>
+        <button class="btn btn-ghost domain-btn" data-domain="general" style="padding:6px 16px;font-size:12px;" onclick="filterDomain('general',this)">General</button>
+      </div>
+    </section>
+
+    <!-- MODEL CARDS -->
+    <section id="model-cards" style="padding-top: 0;">
+      <div class="reliability-grid" id="models-grid">
+        <div class="model-card" style="text-align:center; padding:60px 28px;">
+          <p style="color:var(--muted);">Loading model reliability data...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRENDS -->
+    <section>
+      <div class="section-label">Temporal Intelligence</div>
+      <h2 class="section-title">Reliability Trends</h2>
+      <div class="reliability-grid" id="trends-grid">
+        <div class="model-card" style="text-align:center; padding:40px;">
+          <p style="color:var(--muted);">Loading trends...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section style="text-align: center; padding: 60px 0;">
+      <h2 style="font-size:28px; font-weight:300; color:var(--ink); margin-bottom:16px;">Want deeper insights?</h2>
+      <p style="color:var(--muted); margin-bottom:24px;">Access granular failure patterns, model pair analysis, and domain-specific breakdowns.</p>
+      <a href="/signup" class="btn btn-primary">Get API Access →</a>
+      <a href="/enterprise" class="btn btn-ghost">Enterprise Plans</a>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>© <span id="footer-year"></span> groundr. From <strong>impiy technologies</strong>.</p>
+      <div class="footer-links">
+        <a href="/documentation">Documentation</a>
+        <a href="/reliability">Model Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise">Enterprise</a>
+        <a href="/docs">API Reference</a>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      let allModels = [];
+
+      // Load summary stats
+      fetch('/reliability/summary')
+        .then(r => r.json())
+        .then(data => {
+          const fmt = n => n >= 1000 ? (n/1000).toFixed(1) + 'k' : n.toString();
+          document.getElementById('s-verifications').textContent = fmt(data.total_verifications);
+          document.getElementById('s-disagreements').textContent = fmt(data.total_disagreements_caught);
+          document.getElementById('s-models').textContent = data.models_tracked;
+          document.getElementById('s-status').textContent = data.uptime_status === 'operational' ? '✅ Live' : '⚠️';
+        }).catch(() => {});
+
+      // Load models
+      fetch('/reliability/models?min_samples=1')
+        .then(r => r.json())
+        .then(data => {
+          allModels = data;
+          renderModels(data);
+        })
+        .catch(() => {
+          document.getElementById('models-grid').innerHTML = `
+            <div class="model-card" style="text-align:center; padding:60px;">
+              <p style="color:var(--muted);">No verification data yet. Run some verifications to see reliability profiles.</p>
+              <a href="/generate-demo" class="btn btn-primary" style="margin-top:20px;">Try Generate Demo →</a>
+            </div>`;
+        });
+
+      // Load trends
+      fetch('/reliability/trends')
+        .then(r => r.json())
+        .then(data => {
+          const grid = document.getElementById('trends-grid');
+          if (!data.length) {
+            grid.innerHTML = '<div class="model-card" style="text-align:center; padding:40px;"><p style="color:var(--muted);">Not enough data for trends yet.</p></div>';
+            return;
+          }
+          grid.innerHTML = data.map(t => `
+            <div class="model-card">
+              <div class="model-card-header">
+                <div>
+                  <h3>${t.model_name}</h3>
+                  <div class="model-provider">${t.provider}</div>
+                </div>
+                <span class="badge ${t.trend === 'improving' ? 'badge-green' : t.trend === 'degrading' ? 'badge-red' : 'badge-blue'}">${t.trend}</span>
+              </div>
+              <div class="model-metrics">
+                <div class="metric">
+                  <div class="metric-value">${(t.reputation_score * 100).toFixed(0)}%</div>
+                  <div class="metric-label">Reputation</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-value">${t.sample_count}</div>
+                  <div class="metric-label">Samples</div>
+                </div>
+              </div>
+            </div>`).join('');
+        }).catch(() => {});
+
+      function renderModels(models) {
+        const grid = document.getElementById('models-grid');
+        if (!models.length) {
+          grid.innerHTML = '<div class="model-card" style="text-align:center; padding:60px;"><p style="color:var(--muted);">No data for this domain yet.</p></div>';
+          return;
+        }
+        grid.innerHTML = models.map(m => `
+          <div class="model-card" data-domain="${m.domain}">
+            <div class="model-card-header">
+              <div>
+                <h3>${m.model_name}</h3>
+                <div class="model-provider">${m.provider} · ${m.domain}</div>
+              </div>
+              <span class="badge ${m.reliability_score >= 0.7 ? 'badge-green' : m.reliability_score >= 0.4 ? 'badge-amber' : 'badge-red'}">${(m.reliability_score * 100).toFixed(0)}%</span>
+            </div>
+            <div class="model-metrics">
+              <div class="metric">
+                <div class="metric-value">${(m.win_rate * 100).toFixed(0)}%</div>
+                <div class="metric-label">Win Rate</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value">${(m.hallucination_rate * 100).toFixed(1)}%</div>
+                <div class="metric-label">Hallucination</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value">${(m.calibration_score * 100).toFixed(0)}%</div>
+                <div class="metric-label">Calibration</div>
+              </div>
+              <div class="metric">
+                <div class="metric-value">${m.sample_count}</div>
+                <div class="metric-label">Samples</div>
+              </div>
+            </div>
+            <div class="model-tags">
+              ${m.strengths.map(s => `<span class="model-tag strength">${s.length > 50 ? s.substring(0,47)+'...' : s}</span>`).join('')}
+              ${m.weaknesses.map(w => `<span class="model-tag weakness">${w.length > 50 ? w.substring(0,47)+'...' : w}</span>`).join('')}
+            </div>
+          </div>`).join('');
+      }
+
+      function filterDomain(domain, btn) {
+        document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('active-domain'));
+        btn.classList.add('active-domain');
+        if (domain === 'all') {
+          renderModels(allModels);
+        } else {
+          renderModels(allModels.filter(m => m.domain === domain));
+        }
+      }
+    </script>
+
+    <style>
+      .active-domain { border-color: var(--blue) !important; color: var(--ink) !important; }
+    </style>
+
+  </div>
+</body>
+
+</html>

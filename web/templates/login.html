@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="auth-page">
+  <div class="auth-left">
+    <a href="/" class="logo">
+      <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+      <span class="logo-dot"></span>
+    </a>
+    <h2>Manage your compliance posture.</h2>
+    <p>Log in to your enterprise console to manage API keys, track agent trust, and export audit reports.</p>
+    
+    <div class="auth-features">
+      <div class="auth-feature">
+        <i class="fa-solid fa-sliders"></i>
+        <div>
+          <h4>Policy Configuration</h4>
+          <p>Apply pre-built domain policy packs for Finance, Healthcare, or Legal.</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <i class="fa-solid fa-download"></i>
+        <div>
+          <h4>Audit Exports</h4>
+          <p>Download comprehensive CSV/JSON trails for regulatory reporting.</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <i class="fa-solid fa-bolt"></i>
+        <div>
+          <h4>Webhook Alerts</h4>
+          <p>Get instant notifications on high-risk model degradation or agent blocks.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card fade-up">
+      <h1>Welcome back</h1>
+      <p class="auth-subtitle">Log in to your developer console</p>
+      
+      <div id="error-container" class="error-banner" style="display: none;"></div>
+
+      <form action="/auth/web/login" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+      
+      <div class="auth-footer">
+        Don't have an account? <a href="/signup">Sign up</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const error = urlParams.get('error');
+    if (error) {
+      const errEl = document.getElementById('error-container');
+      errEl.textContent = error;
+      errEl.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

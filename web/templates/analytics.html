@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Groundr Analytics — Real-time AI model disagreement tracking and conflict resolution metrics.">
+  <title>Analytics — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- NAV -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/documentation">Docs</a>
+        <a href="/analytics" class="active">Analytics</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost" style="padding:6px 16px;font-size:13px;">Login</a>
+          <a href="/signup" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- HEADER -->
+    <header style="padding: 48px 0 40px;">
+      <div class="section-label" style="text-align:left;">Analytics</div>
+      <h1 class="section-title" style="text-align:left; margin-bottom:8px;">
+        Verify v1 KPIs + Disagreement Map</h1>
+      <p style="color:var(--muted); display:flex; align-items:center; gap:8px;">
+        <span class="live-dot"></span>
+        Real-time trust KPIs and model-conflict telemetry
+      </p>
+    </header>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="kpi-false-safe">—</div>
+        <div class="stat-label">False-Safe Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="kpi-interception">—</div>
+        <div class="stat-label">Interception Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="kpi-override">—</div>
+        <div class="stat-label">Override Ignored Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="kpi-latency">—</div>
+        <div class="stat-label">P95 Latency</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:36px;">
+      <div class="stat-label">Recommended Action Mix (v1)</div>
+      <pre id="action-mix" style="margin-top: 8px;">Loading...</pre>
+    </div>
+
+    <!-- AGENT LEADERBOARD -->
+    <div style="margin-bottom:48px;">
+      <h3 style="color:var(--ink); font-size:18px; font-weight:500; margin-bottom:20px;">Agent Reputation Leaderboard
+      </h3>
+      <div class="table-scroll">
+      <table id="agents-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Agent</th>
+            <th>Reputation</th>
+            <th>Wins</th>
+            <th>Losses</th>
+            <th>Win Rate</th>
+            <th>Assertions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">Loading agents...</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- RECENT DISAGREEMENTS -->
+    <div style="margin-bottom:48px;">
+      <h3 style="color:var(--ink); font-size:18px; font-weight:500; margin-bottom:20px;">Recent Disagreements (Model-Conflict Telemetry)</h3>
+      <div class="table-scroll">
+      <table id="disagreements-table">
+        <thead>
+          <tr>
+            <th>Query</th>
+            <th>Domain</th>
+            <th>Model A</th>
+            <th>Model B</th>
+            <th>Similarity</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">Loading disagreements...</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- LIVE WEBSOCKET FEED -->
+    <div style="margin-bottom: 48px;">
+      <h3
+        style="color:var(--ink); font-size:18px; font-weight:500; margin-bottom:20px; display:flex; align-items:center; gap:8px;">
+        <span class="live-dot"></span>
+        Live Event Stream
+      </h3>
+      <div class="ws-feed" id="ws-feed">
+        <div class="event" style="color:var(--muted);">Connecting to WebSocket...</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>© <span class="footer-year"></span> groundr. From <strong>Impiy Technologies</strong>.</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/documentation">Documentation</a>
+        <a href="/docs">API Reference</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // ── Helper ──
+    function timestamp() {
+      return new Date().toLocaleTimeString('en-US', { hour12: false });
+    }
+
+    function addEvent(text, type = '') {
+      const feed = document.getElementById('ws-feed');
+      const div = document.createElement('div');
+      div.className = 'event';
+      div.innerHTML = `<span class="timestamp">${timestamp()}</span> ${text}`;
+      if (type === 'error') div.style.color = 'var(--red)';
+      if (type === 'success') div.style.color = 'var(--green)';
+      feed.prepend(div);
+
+      // Keep feed manageable
+      while (feed.children.length > 50) feed.removeChild(feed.lastChild);
+    }
+
+    // ── Load Verify v1 KPIs ──
+    async function loadAnalytics() {
+      try {
+        const kpiResp = await fetch('/v1/kpis');
+        if (kpiResp.ok) {
+          const kpis = await kpiResp.json();
+          const falseSafe = kpis.false_safe_rate == null ? '—' : `${(kpis.false_safe_rate * 100).toFixed(1)}%`;
+          const interception = kpis.interception_rate == null ? '—' : `${(kpis.interception_rate * 100).toFixed(1)}%`;
+          const overrideIgnored = kpis.override_rate_ignored == null ? '—' : `${(kpis.override_rate_ignored * 100).toFixed(1)}%`;
+          document.getElementById('kpi-false-safe').textContent = falseSafe;
+          document.getElementById('kpi-interception').textContent = interception;
+          document.getElementById('kpi-override').textContent = overrideIgnored;
+          document.getElementById('kpi-latency').textContent = `${kpis.latency_p95_ms || 0}ms`;
+          document.getElementById('action-mix').textContent = JSON.stringify(kpis.action_mix || {}, null, 2);
+        } else {
+          document.getElementById('kpi-false-safe').textContent = '—';
+          document.getElementById('kpi-interception').textContent = '—';
+          document.getElementById('kpi-override').textContent = '—';
+          document.getElementById('kpi-latency').textContent = '—';
+          document.getElementById('action-mix').textContent = 'Unavailable';
+        }
+      } catch (e) {
+        console.warn('v1 KPI summary unavailable:', e);
+      }
+    }
+
+    // ── Load Agent Leaderboard ──
+    async function loadAgents() {
+      try {
+        const resp = await fetch('/agents');
+        if (!resp.ok) return;
+        const agents = await resp.json();
+        const tbody = document.querySelector('#agents-table tbody');
+        tbody.innerHTML = '';
+
+        if (agents.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:32px;">No agents registered yet. Register agents via POST /agents.</td></tr>';
+          return;
+        }
+
+        agents
+          .sort((a, b) => b.reputation - a.reputation)
+          .forEach((agent, i) => {
+            const total = agent.wins + agent.losses;
+            const winRate = total > 0 ? ((agent.wins / total) * 100).toFixed(0) : '—';
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td style="color:var(--muted);">#${i + 1}</td>
+              <td style="color:var(--ink);font-weight:500;">${agent.name}</td>
+              <td><span class="badge badge-blue">${agent.reputation.toFixed(4)}</span></td>
+              <td style="color:var(--green);">${agent.wins}</td>
+              <td style="color:var(--red);">${agent.losses}</td>
+              <td>${winRate}${winRate !== '—' ? '%' : ''}</td>
+              <td>${agent.active_assertions}</td>
+            `;
+            tbody.appendChild(row);
+          });
+      } catch (e) {
+        console.warn('Agents unavailable:', e);
+      }
+    }
+
+    // ── Load Disagreements ──
+    async function loadDisagreements() {
+      try {
+        const resp = await fetch('/analytics/disagreements?limit=10');
+        if (!resp.ok) return;
+        const list = await resp.json();
+        const tbody = document.querySelector('#disagreements-table tbody');
+        tbody.innerHTML = '';
+
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px;">No disagreements recorded yet.</td></tr>';
+          return;
+        }
+
+        list.forEach(entry => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${entry.query || 'N/A'}</td>
+            <td><span class="badge badge-blue">${entry.domain}</span></td>
+            <td>${entry.model_a}</td>
+            <td>${entry.model_b}</td>
+            <td>${entry.similarity.toFixed(2)}</td>
+            <td><span class="badge badge-red">${entry.type}</span></td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.warn('Disagreements unavailable:', e);
+      }
+    }
+
+    // ── WebSocket Connection ──
+    function connectWebSocket() {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(`${protocol}//${window.location.host}/ws/negotiate`);
+
+      ws.onopen = () => {
+        addEvent('Connected to Groundr event stream.', 'success');
+        ws.send(JSON.stringify({ action: 'status' }));
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.event === 'status') {
+            addEvent(`System status — <strong>${data.agents}</strong> agents, <strong>${data.assertions}</strong> assertions, <strong>${data.conflicts}</strong> conflicts`);
+          } else if (data.event === 'agent_registered') {
+            addEvent(`Agent registered: <strong>${data.name}</strong> (${data.agent_id})`, 'success');
+            loadAgents();
+          } else if (data.event === 'assertion_submitted') {
+            addEvent(`Assertion submitted by <strong>${data.agent_id}</strong> in <span class="badge badge-blue">${data.domain}</span>: "${data.claim.substring(0, 60)}..."`);
+          } else if (data.event === 'negotiation_complete') {
+            addEvent(`Negotiation complete — <strong>${data.total_conflicts}</strong> conflicts resolved`, 'success');
+            loadAnalytics();
+            loadAgents();
+            loadDisagreements();
+          } else if (data.event === 'error') {
+            addEvent(`Error: ${data.detail}`, 'error');
+          }
+        } catch (e) {
+          addEvent(`Raw: ${event.data}`);
+        }
+      };
+
+      ws.onerror = () => {
+        addEvent('WebSocket error — retrying...', 'error');
+      };
+
+      ws.onclose = () => {
+        addEvent('Disconnected. Reconnecting in 5s...', 'error');
+        setTimeout(connectWebSocket, 5000);
+      };
+    }
+
+    // ── Initialize ──
+    loadAnalytics();
+    loadAgents();
+    loadDisagreements();
+    connectWebSocket();
+
+    // Auto-refresh every 30s
+    setInterval(() => {
+      loadAnalytics();
+      loadAgents();
+    }, 30000);
+    // Set footer year
+    document.querySelectorAll('.footer-year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+</body>
+
+</html>

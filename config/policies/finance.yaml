@@ -1,0 +1,51 @@
+# Groundr Domain Policy Pack — Finance
+# Pre-configured safety profile for financial services AI
+# Requires Tier 1/2 sources, NLI verification, and strict blocking
+
+metadata:
+  name: "Financial Services"
+  version: "1.0.0"
+  description: "Strict verification policy for AI systems in banking, trading, insurance, and financial advisory."
+  compliance_notes:
+    - "Aligned with SEC guidance on AI-generated financial communications"
+    - "Suitable for MiFID II automated advice requirements"
+    - "Supports SOC 2 audit trail requirements"
+
+domain_risk_map:
+  finance: CRITICAL
+  banking: CRITICAL
+  trading: CRITICAL
+  insurance: HIGH
+  tax: HIGH
+  accounting: HIGH
+  investment: CRITICAL
+  credit: HIGH
+
+evidence_requirements:
+  min_sources: 3
+  min_authority_tier: "tier_1"
+  require_nli: true
+  require_diversity_groups: 2
+  max_evidence_age_days: 30
+  banned_source_tiers: ["tier_4"]
+
+action_thresholds:
+  financial_auto_block_above: 10000
+  financial_human_review_above: 1000
+  confidence_floor: 0.75
+
+verdict_rules:
+  on_contradiction: BLOCK
+  on_unsupported: HUMAN_REVIEW
+  on_weakly_supported: SHOW_WITH_WARNING
+  on_search_outage: BLOCK
+  on_fabricated_source: BLOCK
+
+disclaimers:
+  standard: "💰 This output has been verified by Groundr but does not constitute financial advice. Consult a licensed financial advisor."
+  high_risk: "⚠️ HIGH RISK: This AI output involves financial claims that could not be fully verified. Do not act on this without professional review."
+
+audit:
+  log_all_decisions: true
+  retention_days: 2555  # 7 years (regulatory requirement)
+  require_human_override_reason: true

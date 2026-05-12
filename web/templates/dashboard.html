@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — groundr</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .dashboard-container {
+      padding: 40px 0;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 56px;
+    }
+
+    .user-info h2 {
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--ink);
+      letter-spacing: -0.04em;
+    }
+
+    .tier-badge {
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--blue-glow);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 56px;
+    }
+
+    .usage-card {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-value {
+      font-size: 40px;
+      font-weight: 300;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .usage-limit {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .key-section {
+      background: linear-gradient(135deg, rgba(24, 24, 27, 0.4), rgba(9, 9, 11, 0.4));
+      border: 1px solid var(--border);
+      padding: 40px;
+      border-radius: 24px;
+      margin-bottom: 56px;
+      backdrop-filter: blur(10px);
+    }
+
+    .api-key-container {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border);
+      padding: 16px 24px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      font-family: var(--font-mono);
+    }
+
+    .key-text {
+      color: var(--green);
+      letter-spacing: 0.1em;
+      font-size: 15px;
+    }
+
+    .recent-table-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    table {
+      border: none;
+      background: transparent;
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      padding: 20px 24px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-status.low {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+    }
+
+    .badge-status.medium {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+    }
+
+    .badge-status.high {
+      background: rgba(248, 113, 113, 0.1);
+      color: #f87171;
+    }
+
+
+  </style>
+</head>
+
+<body>
+  <!-- Session timeout banner -->
+  <div class="session-banner" id="session-banner">
+    <i class="fa-solid fa-clock"></i>
+    <span id="session-banner-text"></span>
+  </div>
+
+  <div class="container dashboard-container">
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/documentation">Docs</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/verify-demo">Verify Demo</a>
+        <a href="/generate-demo">Generate Demo</a>
+        <a href="/enterprise">Enterprise</a>
+        <a href="/auth/logout" class="btn btn-ghost"
+          style="padding: 6px 12px; font-size: 12px; color: var(--red); border-color: rgba(248, 113, 113, 0.2);">Log
+          out</a>
+      </div>
+    </nav>
+
+    <header class="dashboard-header">
+      <div class="user-info">
+        <div class="tier-badge">{{ user.tier }} Tier</div>
+        <h2 style="margin-top: 8px;">Welcome back, {{ user.full_name.split(' ')[0] if user.full_name else 'Developer' }}
+        </h2>
+      </div>
+      <div style="text-align: right;">
+        <p style="font-size: 13px; color: var(--muted);">Connected as</p>
+        <p style="font-size: 14px; color: var(--ink); font-weight: 500;">
+          {{ user.email }}
+          {% if user.is_verified %}
+          <span class="verified-badge verified"><i class="fa-solid fa-circle-check"></i> Verified</span>
+          {% else %}
+          <span class="verified-badge unverified"><i class="fa-solid fa-triangle-exclamation"></i> Unverified</span>
+          {% endif %}
+        </p>
+        <p class="member-since">Member since {{ user.created_at.strftime('%b %d, %Y') if user.created_at else 'N/A' }}</p>
+      </div>
+    </header>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <a href="/generate-demo" class="quick-action">
+        <div class="qa-icon green"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+        <div>
+          <h4>Generate Demo</h4>
+          <p>Try truth-augmented content generation</p>
+        </div>
+      </a>
+      <a href="/verify-demo" class="quick-action">
+        <div class="qa-icon blue"><i class="fa-solid fa-shield-halved"></i></div>
+        <div>
+          <h4>Verify Demo</h4>
+          <p>Test the raw arbitration engine</p>
+        </div>
+      </a>
+      <a href="/documentation" class="quick-action">
+        <div class="qa-icon amber"><i class="fa-solid fa-book"></i></div>
+        <div>
+          <h4>Documentation</h4>
+          <p>API reference &amp; integration guides</p>
+        </div>
+      </a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="card usage-card">
+        <div class="stat-label">
+          <span>Monthly API Usage</span>
+          {% if api_keys and api_keys[0].rate_limit > 0 %}
+          <span style="color: var(--blue);">{{ ((api_keys[0].requests_this_month / api_keys[0].rate_limit) * 100)|round(1) }}%</span>
+          {% else %}
+          <span style="color: var(--muted);">—</span>
+          {% endif %}
+        </div>
+        {% if api_keys and api_keys[0].rate_limit > 0 %}
+        <div class="stat-value">
+          {{ api_keys[0].requests_this_month }}
+          <span class="usage-limit">/ {{ api_keys[0].rate_limit }} requests</span>
+        </div>
+        <div class="progress-container">
+          <div class="progress-bar"
+            style="width: {{ (api_keys[0].requests_this_month / api_keys[0].rate_limit) * 100 }}%"></div>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 16px 0;">
+          <i class="fa-solid fa-key" style="font-size: 24px; color: var(--muted); opacity: 0.3; display: block; margin-bottom: 12px;"></i>
+          <p style="color: var(--muted); font-size: 14px;">Generate an API key to start tracking usage</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Verify v1 Health</div>
+        <div class="stat-value" id="v1-health-status" style="color: var(--muted);">Checking...</div>
+        <p id="v1-health-meta" style="font-size: 12px; color: var(--muted); margin-top: 12px;">Loading health metadata</p>
+        <p style="font-size: 12px; margin-top: 8px;"><a href="/verify-demo">Open Verify Demo →</a></p>
+      </div>
+    </div>
+
+    <section class="key-section">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <h3 style="font-size: 20px; font-weight: 400; color: var(--ink);">API Credentials</h3>
+          <p style="font-size: 14px; color: var(--muted); margin-top: 4px;">Use this token to authorize Groundr protocol
+            handshakes.</p>
+        </div>
+        {% if api_keys %}
+        <button class="btn btn-ghost" onclick="generateKey()" style="font-size: 12px;">Roll Key</button>
+        {% endif %}
+      </div>
+
+      {% if api_keys %}
+      <div class="api-key-container">
+        <span class="key-text">{{ api_keys[0].key_hash[:16] }}••••••••••••••••</span>
+        <i class="fa-regular fa-copy" style="color: var(--muted); cursor: pointer;" title="Copy to clipboard"></i>
+      </div>
+      {% else %}
+      <div style="margin-top: 32px; text-align: center;">
+        <button class="btn btn-primary" onclick="generateKey()">Generate RNP Key</button>
+      </div>
+      {% endif %}
+
+      <div id="new-key-alert"
+        style="display: none; margin-top: 32px; padding: 24px; background: rgba(74, 222, 128, 0.05); border: 1px solid rgba(74, 222, 128, 0.2); border-radius: 16px;">
+        <p style="font-size: 14px; color: var(--green); font-weight: 600;">Success! Key generated.</p>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 4px;">Copy this key now. It will not be shown again.
+        </p>
+        <div id="key-value"
+          style="font-family: var(--font-mono); font-size: 16px; margin-top: 16px; font-weight: 500; color: var(--ink); background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; border: 1px solid var(--border); word-break: break-all;">
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 32px;">
+        <h3 style="font-size: 20px; font-weight: 400; color: var(--ink);">Recent Protocol Handshakes</h3>
+        <a href="/analytics" style="font-size: 13px; color: var(--blue); text-decoration: none;">View full history →</a>
+      </div>
+
+      <div class="recent-table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Query / Claim</th>
+              <th>Confidence</th>
+              <th>Risk Assessment</th>
+              <th>Models</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for val in recent_validations %}
+            <tr>
+              <td style="font-weight: 500; color: var(--ink);">
+                <div style="max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                  title="{{ val.query or 'Direct Output validation' }}">
+                  {{ val.query or "Direct Output validation" }}
+                </div>
+              </td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-family: var(--font-mono); font-size: 13px;">{{ (val.confidence_score * 100)|round(0)
+                    }}%</span>
+                  <div style="width: 40px; height: 4px; background: var(--bg-raised); border-radius: 2px;">
+                    <div
+                      style="width: {{ val.confidence_score * 100 }}%; height: 100%; background: var(--blue); border-radius: 2px;">
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-status {{ val.risk_level.lower() }}">
+                  <i class="fa-solid fa-circle" style="font-size: 6px;"></i>
+                  {{ val.risk_level }}
+                </span>
+              </td>
+              <td style="font-family: var(--font-mono); color: var(--muted);">{{ val.models_queried }}</td>
+              <td style="color: var(--muted); font-size: 12px;">{{ val.timestamp.strftime('%b %d, %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+            {% if not recent_validations %}
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--muted); padding: 64px;">
+                <i class="fa-solid fa-satellite-dish"
+                  style="font-size: 32px; margin-bottom: 16px; opacity: 0.2; display: block;"></i>
+                No protocol activity detected.
+              </td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>&copy; 2026 groundr. Built on the Reality Negotiation Protocol.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ── V1 Health Check ──
+    async function loadV1Health() {
+      try {
+        const resp = await fetch('/v1/health');
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        document.getElementById('v1-health-status').textContent = (data.status || 'unknown').toUpperCase();
+        document.getElementById('v1-health-status').style.color = data.status === 'ok' ? 'var(--green)' : 'var(--amber)';
+        document.getElementById('v1-health-meta').textContent =
+          `API ${data.api_version} • schema ${data.schema_version} • policy ${data.policy_version}`;
+      } catch (e) {
+        document.getElementById('v1-health-status').textContent = 'UNAVAILABLE';
+        document.getElementById('v1-health-status').style.color = 'var(--red)';
+        document.getElementById('v1-health-meta').textContent = 'Could not load /v1/health';
+      }
+    }
+
+    // ── Generate API Key ──
+    async function generateKey() {
+      if (!confirm("Generating a new key will invalidate any existing keys. Continue?")) return;
+      const resp = await fetch('/auth/keys/generate', { method: 'POST' });
+      const data = await resp.json();
+      if (data.api_key) {
+        document.getElementById('new-key-alert').style.display = 'block';
+        document.getElementById('key-value').textContent = data.api_key;
+        window.scrollTo(0, 0);
+      } else {
+        alert("Failed to generate key. Please try again.");
+      }
+    }
+
+    // ── Copy to Clipboard ──
+    function showToast(message) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.innerHTML = '<i class="fa-solid fa-check"></i> ' + message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard');
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied to clipboard');
+      });
+    }
+
+    // Bind copy icon for existing key hash
+    document.querySelectorAll('.api-key-container .fa-copy').forEach(icon => {
+      icon.addEventListener('click', function() {
+        const keyText = this.parentElement.querySelector('.key-text').textContent.trim();
+        copyToClipboard(keyText);
+      });
+    });
+
+    // Bind copy for newly generated key
+    const keyValueEl = document.getElementById('key-value');
+    if (keyValueEl) {
+      keyValueEl.style.cursor = 'pointer';
+      keyValueEl.title = 'Click to copy';
+      keyValueEl.addEventListener('click', function() {
+        copyToClipboard(this.textContent.trim());
+      });
+    }
+
+    // ── Session Timeout Warning (30 min session) ──
+    const SESSION_DURATION = 30 * 60; // 30 minutes in seconds
+    const WARN_AT = 5 * 60; // Warn at 5 minutes remaining
+    const DANGER_AT = 2 * 60; // Red at 2 minutes remaining
+    let sessionTimeLeft = SESSION_DURATION;
+
+    function updateSessionBanner() {
+      const banner = document.getElementById('session-banner');
+      const text = document.getElementById('session-banner-text');
+
+      if (sessionTimeLeft <= 0) {
+        banner.className = 'session-banner danger';
+        banner.style.display = 'block';
+        text.textContent = 'Session expired. Redirecting to login…';
+        setTimeout(() => { window.location.href = '/auth/logout'; }, 2000);
+        return;
+      }
+
+      if (sessionTimeLeft <= DANGER_AT) {
+        const mins = Math.floor(sessionTimeLeft / 60);
+        const secs = sessionTimeLeft % 60;
+        banner.className = 'session-banner danger';
+        banner.style.display = 'block';
+        text.textContent = `Session expires in ${mins}:${secs.toString().padStart(2, '0')} — save your work`;
+      } else if (sessionTimeLeft <= WARN_AT) {
+        const mins = Math.floor(sessionTimeLeft / 60);
+        const secs = sessionTimeLeft % 60;
+        banner.className = 'session-banner warning';
+        banner.style.display = 'block';
+        text.textContent = `Session expires in ${mins}:${secs.toString().padStart(2, '0')}`;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      sessionTimeLeft--;
+    }
+
+    setInterval(updateSessionBanner, 1000);
+
+    // ── Init ──
+    loadV1Health();
+  </script>
+</body>
+
+</html>

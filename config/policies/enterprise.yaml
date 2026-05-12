@@ -1,0 +1,47 @@
+# Groundr Domain Policy Pack — Enterprise General
+# Balanced verification for enterprise copilots, customer support, and internal tools
+# Prioritizes auditability and traceability over strictness
+
+metadata:
+  name: "Enterprise General"
+  version: "1.0.0"
+  description: "Balanced verification for enterprise AI deployments — customer support bots, internal copilots, and knowledge management."
+  compliance_notes:
+    - "Supports SOC 2 Type II audit requirements"
+    - "Compatible with ISO 42001 AI management system"
+    - "Aligned with NIST AI Risk Management Framework"
+
+domain_risk_map:
+  customer_support: MEDIUM
+  internal_tools: LOW
+  knowledge_management: LOW
+  hr: MEDIUM
+  procurement: MEDIUM
+  marketing: LOW
+  sales: MEDIUM
+
+evidence_requirements:
+  min_sources: 1
+  min_authority_tier: "tier_2"
+  require_nli: false
+  require_diversity_groups: 1
+  max_evidence_age_days: 90
+  banned_source_tiers: []
+
+action_thresholds:
+  confidence_floor: 0.60
+
+verdict_rules:
+  on_contradiction: SHOW_WITH_WARNING
+  on_unsupported: SHOW_WITH_WARNING
+  on_weakly_supported: SHOW
+  on_search_outage: SHOW_WITH_WARNING
+  on_fabricated_source: HUMAN_REVIEW
+
+disclaimers:
+  standard: "ℹ️ This AI output has been verified by Groundr. Confidence and source data are available in the audit trail."
+
+audit:
+  log_all_decisions: true
+  retention_days: 365
+  require_human_override_reason: false

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Groundr: The ultimate AI trust layer. We neutralize AI hallucinations through multi-model arbitration, evidence grounding, and the Reality Negotiation Protocol.">
+  <meta name="keywords" content="AI trust, hallucination detection, fact-checking AI, LLM arbitration, Reality Negotiation Protocol, Groundr">
+  <meta name="author" content="impiy technologies">
+  <link rel="canonical" href="https://groundrai.com/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://groundrai.com/">
+  <meta property="og:title" content="Groundr — The Trust Layer for the AI Economy">
+  <meta property="og:description" content="Neutralize AI hallucinations with real-time multi-model arbitration and evidence grounding.">
+  <meta property="og:image" content="https://groundrai.com/static/og-image.png">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="https://groundrai.com/">
+  <meta property="twitter:title" content="Groundr — The Trust Layer for the AI Economy">
+  <meta property="twitter:description" content="Neutralize AI hallucinations with real-time multi-model arbitration and evidence grounding.">
+  <meta property="twitter:image" content="https://groundrai.com/static/og-image.png">
+
+  <title>Groundr — AI Trust Infrastructure & Hallucination Detection</title>
+  <link rel="stylesheet" href="/static/style.css?v=2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- NAV -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/#how-it-works">Protocol</a>
+        <a href="/documentation">Docs</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise">Enterprise</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost" style="padding:6px 16px;font-size:13px;">Login</a>
+          <a href="/signup" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero fade-up">
+      <h1>Trust infrastructure for<br>the <strong>AI economy</strong>.</h1>
+      <p>Groundr is the verification layer that sits between AI models and your users. Every output is arbitrated against
+        multiple frontier models and grounded in real-time evidence — so autonomous AI systems can act with confidence.</p>
+      <div class="hero-actions">
+        <a href="/generate-demo" class="btn btn-primary">Try Generate Demo →</a>
+        <a href="/verify-demo" class="btn btn-ghost">Try Verify API Demo</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-ghost">Go to Dashboard</a>
+        {% else %}
+          <a href="/signup" class="btn btn-ghost">Get Started Free</a>
+        {% endif %}
+        <a href="/#how-it-works" class="btn btn-ghost">How it works</a>
+      </div>
+    </header>
+
+    <!-- LIVE STATS COUNTER -->
+    <section class="stats-bar fade-up" id="live-stats">
+      <div class="stat-item">
+        <span class="stat-number" id="stat-verifications">—</span>
+        <span class="stat-label">Verifications</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="stat-disagreements">—</span>
+        <span class="stat-label">Disagreements Caught</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="stat-models">—</span>
+        <span class="stat-label">Models Tracked</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="stat-providers">—</span>
+        <span class="stat-label">AI Providers</span>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works">
+      <div class="section-label">The Protocol</div>
+      <h2 class="section-title">How Groundr works</h2>
+
+      <div class="flow-section">
+        <div class="flow-step fade-up">
+          <div class="step-num">Step 01</div>
+          <h4>Submit</h4>
+          <p>AI agents submit claims with confidence scores.</p>
+        </div>
+        <div class="flow-step fade-up">
+          <div class="step-num">Step 02</div>
+          <h4>Ground</h4>
+          <p>Evidence gathered from live web sources.</p>
+        </div>
+        <div class="flow-step fade-up">
+          <div class="step-num">Step 03</div>
+          <h4>Detect</h4>
+          <p>Semantic analysis finds conflicts between models.</p>
+        </div>
+        <div class="flow-step fade-up">
+          <div class="step-num">Step 04</div>
+          <h4>Arbitrate</h4>
+          <p>40/60 Rule scores evidence over confidence.</p>
+        </div>
+        <div class="flow-step fade-up">
+          <div class="step-num">Step 05</div>
+          <h4>Resolve</h4>
+          <p>Winner enters Shared Reality. Reputations update.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE FEATURES -->
+    <section>
+      <div class="section-label">Core Features</div>
+      <h2 class="section-title">Why Groundr?</h2>
+      <div class="grid">
+        <div class="card fade-up">
+          <div class="card-icon green"><i class="fa-solid fa-scale-balanced"></i></div>
+          <h3>Multi-Model Arbitration</h3>
+          <p>Query multiple frontier AI models in parallel. Disagreements are detected using proprietary semantic
+            analysis to surface conflicting claims.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon blue"><i class="fa-solid fa-flask"></i></div>
+          <h3>Evidence-First Scoring</h3>
+          <p>Model confidence is deliberately weighted below verifiable external evidence — a confident liar always
+            loses to a sourced truth.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon amber"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Hallucination Detection</h3>
+          <p>If all models agree but none can provide evidence, Groundr flags a "Consensus Hallucination" — preventing
+            snowball lies.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon green"><i class="fa-solid fa-anchor"></i></div>
+          <h3>Truth Anchoring</h3>
+          <p>High-authority sources receive a significant reliability bonus. A single truth anchor can outweigh a
+            majority of unsupported claims.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon blue"><i class="fa-solid fa-chart-bar"></i></div>
+          <h3>Disagreement Map</h3>
+          <p>Every conflict is logged, creating a valuable dataset that reveals exactly where and why AI models fail —
+            your proprietary data moat.</p>
+        </div>
+        <div class="card fade-up">
+          <div class="card-icon amber"><i class="fa-solid fa-trophy"></i></div>
+          <h3>Agent Reputation</h3>
+          <p>Each AI model earns trust points for correct arbitrations and loses them for failures. Track reliability
+            over time with temporal decay.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- API PREVIEWS -->
+    <section id="api-preview">
+      <div class="section-label">Integration</div>
+      <h2 class="section-title">Connect in minutes</h2>
+      
+      <h3 style="margin-bottom: 16px; margin-top: 32px; font-weight: 500;">Option 1: Truth-Augmented Generation (New)</h3>
+      <div class="grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card">
+          <h3>Generate Content via /generate</h3>
+          <p>Send a prompt and receive polished, beautifully formatted content that has been invisibly arbitrated and fact-checked against live web sources. AI hallucinations are automatically corrected.</p>
+          <pre><code>POST /generate
+
+{
+  "prompt": "Write a short essay on Bitcoin",
+  "format": "essay",
+  "tone": "professional",
+  "max_words": 400
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Response</h3>
+          <p>Groundr returns the polished content, confidence scores, the number of models/sources used, and explicit flags if any hallucinations were intercepted and corrected.</p>
+          <pre><code>{
+  "content": "Bitcoin, a digital cryptocurrency...",
+  "format": "essay",
+  "grounding_status": "corrected",
+  "corrections_made": [
+    {
+      "wrong_claim": "Bitcoin is backed by gold",
+      "correct_fact": "Bitcoin is not backed by physical assets",
+      "source": "https://investopedia.com/..."
+    }
+  ],
+  "confidence_score": 0.95,
+  "models_consulted": 3,
+  "sources_used": 4
+}</code></pre>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 16px; margin-top: 48px; font-weight: 500;">Option 2: Raw Arbitration Engine (Verify v1)</h3>
+      <div class="grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card">
+          <h3>Verify with Groundr v1</h3>
+          <p>Send raw model outputs and receive an action-oriented trust verdict your UI can enforce. Ideal for custom UI flows.</p>
+          <pre><code>POST /v1/verify
+
+{
+  "query": "Does the EU Pro plan include feature X?",
+  "outputs": [
+    {"model": "gpt-4o", "claim": "Yes...", "confidence": 0.90},
+    {"model": "claude-3-5-sonnet", "claim": "No...", "confidence": 0.86}
+  ]
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Response</h3>
+          <p>Groundr returns policy-traceable outputs: action, risk, uncertainty, and atom-level evidence. Full field list
+            in <a href="/documentation#verify-v1-api">Documentation</a> or <a href="/docs">OpenAPI</a>.</p>
+          <pre><code>{
+  "schema_version": "1.0.0",
+  "safe_to_display": false,
+  "risk_level": "HIGH",
+  "recommended_action": "HUMAN_REVIEW",
+  "confidence_score": 0.42,
+  "warnings": ["Multiple models disagree on material facts."],
+  ...
+}</code></pre>
+        </div>
+      </div>
+      <p style="margin-top: 24px; color: var(--muted);">
+        Legacy endpoints still exist for compatibility. See <a href="/documentation#legacy-api">Legacy API</a>.
+      </p>
+    </section>
+
+    <!-- ALGORITHMS -->
+    <section>
+      <div class="section-label">Under the Hood</div>
+      <h2 class="section-title">Core Algorithms</h2>
+      <div class="grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="algo-box fade-up">
+          <h4><i class="fa-solid fa-calculator"></i> Effective Score Calculation</h4>
+          <div class="algo-formula">Score = 0.4 × Confidence + 0.6 × Evidence</div>
+          <p>A proprietary formula ensures evidence always outweighs raw model confidence. Unsupported claims are
+            systematically down-ranked.</p>
+        </div>
+        <div class="algo-box fade-up">
+          <h4><i class="fa-solid fa-anchor"></i> Truth Anchor Multiplier</h4>
+          <div class="algo-formula">Reliability = f(Base, Authority Bonus)</div>
+          <p>High-authority sources receive a significant bonus, creating a "gravity well" for verified truth.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>© <span id="footer-year"></span> groundr. From <strong>impiy technologies</strong>.</p>
+      <div class="footer-links">
+        <a href="/documentation">Documentation</a>
+        <a href="/reliability">Model Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise">Enterprise</a>
+        <a href="/docs">API Reference</a>
+      </div>
+    </footer>
+    <script>
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      // Live stats counter
+      fetch('/reliability/summary')
+        .then(r => r.json())
+        .then(data => {
+          const fmt = n => n >= 1000 ? (n/1000).toFixed(1) + 'k' : n.toString();
+          document.getElementById('stat-verifications').textContent = fmt(data.total_verifications);
+          document.getElementById('stat-disagreements').textContent = fmt(data.total_disagreements_caught);
+          document.getElementById('stat-models').textContent = data.models_tracked;
+          document.getElementById('stat-providers').textContent = data.active_providers;
+        })
+        .catch(() => {
+          document.getElementById('stat-verifications').textContent = '0';
+          document.getElementById('stat-disagreements').textContent = '0';
+          document.getElementById('stat-models').textContent = '0';
+          document.getElementById('stat-providers').textContent = '0';
+        });
+    </script>
+
+  </div>
+</body>
+
+</html>

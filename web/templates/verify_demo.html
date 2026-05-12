@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify Demo — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .demo-wrap { max-width: 860px; margin: 28px auto 48px; }
+    .demo-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-top: 14px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-raised); color: var(--ink); }
+    textarea { min-height: 84px; resize: vertical; }
+    .badge { display: inline-flex; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 12px; }
+    .badge.LOW { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+    .badge.MEDIUM { background: rgba(251, 191, 36, 0.1); color: #fbbf24; }
+    .badge.HIGH, .badge.CRITICAL { background: rgba(248, 113, 113, 0.1); color: #f87171; }
+    .mono { font-family: var(--font-mono); }
+    pre { background: #0f1115; color: #f1f1f1; padding: 12px; border-radius: 10px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/documentation">Docs</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/verify-demo" class="active">Verify Demo</a>
+      </div>
+    </nav>
+
+    <div class="demo-wrap">
+      <div class="section-label">Live Integration</div>
+      <h1 style="font-size: 36px; font-weight: 300; letter-spacing: -0.04em;">Verify v1 demo (vanilla JS)</h1>
+      <p style="color: var(--muted); margin-top: 8px;">Runs end-to-end against <code>/v1/verify</code>, renders decision fields, and records user action via <code>/v1/verify/{run_id}/override</code>.</p>
+
+      <div class="demo-card">
+        <div class="row">
+          <div style="flex:1; min-width: 260px;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">API key (optional in dev)</label>
+            <input id="apiKey" placeholder="X-API-Key">
+          </div>
+          <div style="width: 180px;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">Mode</label>
+            <select id="mode">
+              <option value="fast">fast</option>
+              <option value="balanced" selected>balanced</option>
+              <option value="deep">deep</option>
+            </select>
+          </div>
+          <div style="width: 180px;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">Domain</label>
+            <input id="domain" value="policy">
+          </div>
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="section-label" style="display:block; margin-bottom:6px;">Query</label>
+          <input id="query" value="Does the EU Pro plan include feature X?">
+        </div>
+        <div style="margin-top: 12px;">
+          <label class="section-label" style="display:block; margin-bottom:6px;">Model output</label>
+          <textarea id="claim">The EU Pro plan includes feature X for all users.</textarea>
+        </div>
+        <div class="row" style="margin-top: 14px;">
+          <button id="verifyBtn" class="btn btn-primary">Verify</button>
+          <button id="followBtn" class="btn btn-ghost" disabled>Record Followed Action</button>
+          <button id="ignoreBtn" class="btn btn-ghost" disabled>Record Ignored Action</button>
+        </div>
+      </div>
+
+      <div id="resultCard" class="demo-card" style="display:none;">
+        <div class="row">
+          <strong>Verdict:</strong>
+          <span id="riskBadge" class="badge">—</span>
+          <span id="runId" class="mono" style="color: var(--muted);"></span>
+        </div>
+        <p id="actionText" style="margin: 10px 0 2px;"></p>
+        <p id="uncertainty" style="color: var(--muted);"></p>
+        <details open style="margin-top: 10px;">
+          <summary>Rules and warnings</summary>
+          <pre id="rulesPre"></pre>
+        </details>
+        <details style="margin-top: 10px;">
+          <summary>Atoms and evidence</summary>
+          <pre id="atomsPre"></pre>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const verifyBtn = document.getElementById('verifyBtn');
+    const followBtn = document.getElementById('followBtn');
+    const ignoreBtn = document.getElementById('ignoreBtn');
+    const resultCard = document.getElementById('resultCard');
+    let latestRunId = null;
+    let latestAction = null;
+
+    function headers() {
+      const key = document.getElementById('apiKey').value.trim();
+      return {
+        'Content-Type': 'application/json',
+        ...(key ? {'X-API-Key': key} : {})
+      };
+    }
+
+    async function verify() {
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = 'Verifying...';
+      try {
+        const body = {
+          query: document.getElementById('query').value.trim(),
+          domain: document.getElementById('domain').value.trim() || 'general',
+          mode: document.getElementById('mode').value,
+          outputs: [
+            {
+              model: 'demo-primary-model',
+              provider: 'openai',
+              claim: document.getElementById('claim').value.trim(),
+              confidence: 0.9
+            }
+          ]
+        };
+        const res = await fetch('/v1/verify', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const v = await res.json();
+
+        latestRunId = v.run_id;
+        latestAction = v.recommended_action;
+        followBtn.disabled = !latestRunId;
+        ignoreBtn.disabled = !latestRunId;
+        render(v);
+      } catch (err) {
+        alert(`Verify failed: ${err.message}`);
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = 'Verify';
+      }
+    }
+
+    function render(v) {
+      resultCard.style.display = 'block';
+      const badge = document.getElementById('riskBadge');
+      badge.textContent = v.risk_level;
+      badge.className = `badge ${v.risk_level}`;
+      document.getElementById('runId').textContent = `(${v.run_id})`;
+      document.getElementById('actionText').textContent = `Recommended action: ${v.recommended_action}`;
+      document.getElementById('uncertainty').textContent = v.uncertainty?.disclaimer || '';
+      document.getElementById('rulesPre').textContent = JSON.stringify({
+        rules_fired: v.policy?.rules_fired,
+        warnings: v.warnings,
+        failure_modes: (v.failure_modes || []).map(f => f.kind)
+      }, null, 2);
+      document.getElementById('atomsPre').textContent = JSON.stringify({
+        atoms: v.atoms,
+        atom_verdicts: v.atom_verdicts,
+        evidence: v.evidence
+      }, null, 2);
+    }
+
+    async function recordAction(actionTaken) {
+      if (!latestRunId) return;
+      try {
+        const res = await fetch(`/v1/verify/${latestRunId}/override`, {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify({ user_action_taken: actionTaken })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        alert(`Recorded: ${actionTaken}`);
+      } catch (err) {
+        alert(`Override record failed: ${err.message}`);
+      }
+    }
+
+    verifyBtn.addEventListener('click', verify);
+    followBtn.addEventListener('click', () => recordAction(latestAction || 'SHOW'));
+    ignoreBtn.addEventListener('click', () => recordAction('IGNORED'));
+  </script>
+</body>
+</html>

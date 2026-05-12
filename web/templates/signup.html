@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="auth-page">
+  <div class="auth-left">
+    <a href="/" class="logo">
+      <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+      <span class="logo-dot"></span>
+    </a>
+    <h2>Trust infrastructure for the AI economy.</h2>
+    <p>Deploy autonomous AI systems with confidence through compliance-ready verification and agent risk gating.</p>
+    
+    <div class="auth-features">
+      <div class="auth-feature">
+        <i class="fa-solid fa-clipboard-check"></i>
+        <div>
+          <h4>Immutable Audit Trails</h4>
+          <p>Every decision is logged, versioned, and exportable for regulatory compliance.</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div>
+          <h4>Agent Action Gating</h4>
+          <p>Verify factual basis and financial exposure before agents execute actions.</p>
+        </div>
+      </div>
+      <div class="auth-feature">
+        <i class="fa-solid fa-chart-line"></i>
+        <div>
+          <h4>Model Reliability Intel</h4>
+          <p>Access our proprietary Data Moat of AI model disagreement patterns.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-right">
+    <div class="auth-card fade-up">
+      <h1>Create account</h1>
+      <p class="auth-subtitle">Get started with your developer key</p>
+      
+      <div id="error-container" class="error-banner" style="display: none;"></div>
+
+      <form action="/auth/web/signup" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input type="text" id="full_name" name="full_name" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" required placeholder="john@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+      
+      <div class="auth-footer">
+        Already have an account? <a href="/login">Log in</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const error = urlParams.get('error');
+    if (error) {
+      const errEl = document.getElementById('error-container');
+      errEl.textContent = error;
+      errEl.style.display = 'block';
+    }
+  </script>
+</body>
+</html>

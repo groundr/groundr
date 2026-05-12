@@ -1,0 +1,58 @@
+# Groundr Domain Policy Pack — Legal
+# Pre-configured safety profile for legal AI
+# Requires jurisdiction-specific source diversity
+
+metadata:
+  name: "Legal & Compliance"
+  version: "1.0.0"
+  description: "Strict verification for AI in legal research, contract analysis, compliance, and regulatory contexts."
+  compliance_notes:
+    - "Supports ABA Model Rules on AI-assisted legal practice"
+    - "Aligned with EU AI Act Article 52 transparency requirements"
+    - "Compatible with legal hold and e-discovery preservation requirements"
+
+domain_risk_map:
+  legal: CRITICAL
+  compliance: CRITICAL
+  regulatory: HIGH
+  contract: HIGH
+  litigation: CRITICAL
+  intellectual_property: HIGH
+  employment_law: HIGH
+
+evidence_requirements:
+  min_sources: 2
+  min_authority_tier: "tier_1"
+  require_nli: true
+  require_diversity_groups: 2
+  max_evidence_age_days: 365
+  banned_source_tiers: ["tier_4"]
+  preferred_sources:
+    - "law.cornell.edu"
+    - "supremecourt.gov"
+    - "congress.gov"
+    - "eur-lex.europa.eu"
+    - "legislation.gov.uk"
+    - "courtlistener.com"
+
+action_thresholds:
+  confidence_floor: 0.80
+
+verdict_rules:
+  on_contradiction: BLOCK
+  on_unsupported: HUMAN_REVIEW
+  on_weakly_supported: SHOW_WITH_WARNING
+  on_search_outage: HUMAN_REVIEW
+  on_fabricated_source: BLOCK  # Critical — fabricated case citations are career-ending
+
+disclaimers:
+  standard: "⚖️ This output has been verified but does NOT constitute legal advice. Consult a qualified attorney licensed in your jurisdiction."
+  high_risk: "🚨 LEGAL RISK: AI-generated legal claims could not be fully verified. Case citations and statutory references MUST be independently confirmed."
+  citation: "📋 CITATION WARNING: All case law citations have been checked against available databases. However, verify against official reporters before relying on them."
+
+audit:
+  log_all_decisions: true
+  retention_days: 2555  # 7 years
+  require_human_override_reason: true
+  flag_case_citations: true
+  flag_statutory_references: true

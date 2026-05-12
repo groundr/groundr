@@ -1,0 +1,73 @@
+# Groundr source authority + ownership.
+# Empty or missing fields fall back to defaults hard-coded in src/source_authority.py.
+
+tier_1_exact_domains:
+  - europa.eu
+  - who.int
+  - un.org
+  - nih.gov
+  - cdc.gov
+  - fda.gov
+  - nasa.gov
+  - nist.gov
+  - bis.org
+  - ecb.europa.eu
+  - imf.org
+  - worldbank.org
+  - arxiv.org
+  - nature.com
+  - science.org
+  - nejm.org
+  - thelancet.com
+  - jamanetwork.com
+  - ieee.org
+  - acm.org
+  - wikipedia.org
+
+tier_1_tld_suffixes:
+  - ".gov"
+  - ".mil"
+  - ".gov.uk"
+  - ".gov.au"
+  - ".gov.za"
+  - ".edu"
+
+tier_2_exact_domains:
+  - bbc.com
+  - reuters.com
+  - apnews.com
+  - ft.com
+  - bloomberg.com
+  - wsj.com
+  - nytimes.com
+  - theguardian.com
+  - economist.com
+  - npr.org
+  - dw.com
+  - aljazeera.com
+
+tier_3_exact_domains:
+  - techcrunch.com
+  - arstechnica.com
+  - wired.com
+  - theverge.com
+  - gartner.com
+  - forrester.com
+
+# Ownership/affiliation map — sources sharing a group count as one for
+# diversity purposes. Keyed by eTLD+1.
+ownership_groups:
+  cnbc.com: nbc_universal
+  nbcnews.com: nbc_universal
+  today.com: nbc_universal
+  foxbusiness.com: fox_corp
+  foxnews.com: fox_corp
+  wsj.com: news_corp
+  nypost.com: news_corp
+  thesun.co.uk: news_corp
+  reuters.com: thomson_reuters
+
+wire_services:
+  - reuters.com
+  - apnews.com
+  - afp.com

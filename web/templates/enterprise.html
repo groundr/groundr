@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Groundr Enterprise: Trust infrastructure for autonomous AI systems. Compliance-ready verification, audit trails, and agent risk assessment.">
+  <link rel="canonical" href="https://groundrai.com/enterprise">
+  <title>Enterprise AI Trust Infrastructure & Compliance — Groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- NAV -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/#how-it-works">Protocol</a>
+        <a href="/documentation">Docs</a>
+        <a href="/reliability">Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise" class="active">Enterprise</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost" style="padding:6px 16px;font-size:13px;">Login</a>
+          <a href="/signup" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="enterprise-hero fade-up">
+      <div class="section-label">Enterprise</div>
+      <h1>Trust infrastructure for<br><strong>autonomous AI systems</strong></h1>
+      <p>When AI agents execute transactions, file reports, and move money — verification isn't optional. Groundr provides the compliance-ready trust layer your enterprise needs.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Book a Demo →</a>
+        <a href="/documentation" class="btn btn-ghost">Read the Docs</a>
+      </div>
+    </header>
+
+    <!-- ROI CALCULATOR -->
+    <section class="roi-calculator fade-up">
+      <h3>What does one AI hallucination cost your company?</h3>
+      <p>Enter the average cost of a single incorrect AI output in your business context.</p>
+      <div style="display:flex; gap:12px; justify-content:center; align-items:center; flex-wrap:wrap;">
+        <span style="font-size:24px; color:var(--muted);">$</span>
+        <input id="roi-input" type="number" value="5000" min="100" step="100"
+          style="background:var(--bg-raised); border:1px solid var(--border); border-radius:10px; padding:12px 20px; color:var(--ink); font-size:20px; width:160px; font-family:var(--font-mono); text-align:center;"
+          oninput="calculateROI()">
+        <span style="font-size:14px; color:var(--muted);">per incident</span>
+      </div>
+      <div class="roi-result" id="roi-result">$150,000</div>
+      <p style="font-size:14px;">estimated annual cost of unverified AI outputs <span style="color:var(--muted);">(assuming 2.5 incidents/month)</span></p>
+      <p style="margin-top:16px; font-size:13px; color:var(--green);">
+        <i class="fa-solid fa-shield-halved"></i>
+        Groundr Enterprise starts at $499/month — a fraction of a single incident.
+      </p>
+    </section>
+
+    <!-- WHY ENTERPRISE -->
+    <section>
+      <div class="section-label">Compliance</div>
+      <h2 class="section-title">Built for regulated industries</h2>
+      <div class="compliance-cards">
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--blue);"><i class="fa-solid fa-clipboard-check"></i></div>
+          <h3>Immutable Audit Trails</h3>
+          <p>Every verification decision is logged with timestamp, policy version, rules fired, evidence chain, and model outputs. Downloadable as CSV or JSON for regulatory submission.</p>
+        </div>
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--green);"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3>Policy-Traceable Verdicts</h3>
+          <p>Every "safe to display" or "block" decision includes the exact policy rules that fired. Your compliance team can audit exactly why any AI output was approved or rejected.</p>
+        </div>
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--amber);"><i class="fa-solid fa-robot"></i></div>
+          <h3>Agent Action Gating</h3>
+          <p>Before an AI agent executes any high-risk action, Groundr verifies the factual basis and assesses financial exposure. Unsafe actions are blocked with human escalation.</p>
+        </div>
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--blue);"><i class="fa-solid fa-chart-line"></i></div>
+          <h3>Model Reliability Intel</h3>
+          <p>Know which AI model is most reliable for your specific domain. Our disagreement intelligence reveals where and why models fail — before they fail on your customers.</p>
+        </div>
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--red);"><i class="fa-solid fa-lock"></i></div>
+          <h3>Provider Isolation</h3>
+          <p>Our Export Guard ensures no cross-provider data leakage. If you're using multiple AI vendors, competitive intelligence stays completely isolated between providers.</p>
+        </div>
+        <div class="compliance-card fade-up">
+          <div class="compliance-icon" style="color: var(--amber);"><i class="fa-solid fa-bolt"></i></div>
+          <h3>Webhook Alerts</h3>
+          <p>Get notified instantly when Groundr detects a high-risk pattern, model performance degradation, or a new failure cluster in your verification data.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOMAIN POLICY PACKS -->
+    <section>
+      <div class="section-label">Domain-Specific</div>
+      <h2 class="section-title">Pre-built Policy Packs</h2>
+      <p style="text-align:center; color:var(--muted); margin-bottom:40px; margin-top:-32px;">Industry-specific verification rules, pre-configured for your compliance requirements.</p>
+      <div class="grid" id="policy-packs">
+        <div class="domain-pack fade-up">
+          <h4><i class="fa-solid fa-building-columns" style="color:var(--green); margin-right:8px;"></i> Financial Services</h4>
+          <p>Banking, trading, insurance, and financial advisory. Requires Tier 1 sources, NLI verification, and strict blocking on contradiction. 7-year audit retention.</p>
+          <span class="risk-badge critical">CRITICAL</span>
+          <span class="risk-badge high">SEC Aligned</span>
+        </div>
+        <div class="domain-pack fade-up">
+          <h4><i class="fa-solid fa-staff-snake" style="color:var(--blue); margin-right:8px;"></i> Healthcare & Medical</h4>
+          <p>Clinical, pharmaceutical, dosing, and general health. Zero tolerance for unverified medical claims. Peer-reviewed source requirements. 10-year retention.</p>
+          <span class="risk-badge critical">CRITICAL</span>
+          <span class="risk-badge high">FDA Aligned</span>
+        </div>
+        <div class="domain-pack fade-up">
+          <h4><i class="fa-solid fa-scale-balanced" style="color:var(--amber); margin-right:8px;"></i> Legal & Compliance</h4>
+          <p>Legal research, contract analysis, regulatory compliance. Fabricated case citation protection. Jurisdiction-specific source diversity requirements.</p>
+          <span class="risk-badge critical">CRITICAL</span>
+          <span class="risk-badge high">ABA Aligned</span>
+        </div>
+        <div class="domain-pack fade-up">
+          <h4><i class="fa-solid fa-building" style="color:var(--muted); margin-right:8px;"></i> Enterprise General</h4>
+          <p>Customer support bots, internal copilots, knowledge management. Balanced verification with full auditability. SOC 2 and ISO 42001 compatible.</p>
+          <span class="risk-badge medium">MEDIUM</span>
+          <span class="risk-badge low">NIST Aligned</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section id="pricing">
+      <div class="section-label">Pricing</div>
+      <h2 class="section-title">Transparent API limits</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+        <!-- Free Tier -->
+        <div class="card fade-up">
+          <h3 style="font-size:20px; font-weight:400;">Developer</h3>
+          <div style="font-size:42px; font-weight:300; margin:16px 0; color:var(--ink);">$0<span style="font-size:16px; color:var(--muted);">/mo</span></div>
+          <p style="margin-bottom:24px;">For prototyping and testing integrations locally.</p>
+          <ul style="list-style:none; padding:0; margin-bottom:32px; color:var(--muted); font-size:14px;">
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> 100 verifications / month</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Community support</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> General Policy Pack</li>
+            <li style="margin-bottom:12px; color:var(--border);"><i class="fa-solid fa-xmark" style="margin-right:8px;"></i> No Audit Export</li>
+          </ul>
+          <a href="/signup" class="btn btn-ghost" style="width:100%; justify-content:center;">Get Free API Key</a>
+        </div>
+        
+        <!-- Pro Tier -->
+        <div class="card fade-up" style="border-color:var(--blue); position:relative;">
+          <div style="position:absolute; top:0; left:50%; transform:translate(-50%, -50%); background:var(--blue); color:#fff; font-size:11px; font-weight:600; padding:4px 12px; border-radius:100px; letter-spacing:0.05em; text-transform:uppercase;">Most Popular</div>
+          <h3 style="font-size:20px; font-weight:400; color:var(--blue);">Pro</h3>
+          <div style="font-size:42px; font-weight:300; margin:16px 0; color:var(--ink);">$49<span style="font-size:16px; color:var(--muted);">/mo</span></div>
+          <p style="margin-bottom:24px;">For production startups and internal teams.</p>
+          <ul style="list-style:none; padding:0; margin-bottom:32px; color:var(--muted); font-size:14px;">
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> 5,000 verifications / month</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Email support</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Industry Policy Packs</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Audit Dashboard</li>
+          </ul>
+          <a href="/signup" class="btn btn-primary" style="width:100%; justify-content:center; background:var(--blue); color:#fff;">Start Free Trial</a>
+        </div>
+        
+        <!-- Enterprise Tier -->
+        <div class="card fade-up">
+          <h3 style="font-size:20px; font-weight:400;">Enterprise</h3>
+          <div style="font-size:42px; font-weight:300; margin:16px 0; color:var(--ink);">Custom</div>
+          <p style="margin-bottom:24px;">For regulated industries and autonomous agents.</p>
+          <ul style="list-style:none; padding:0; margin-bottom:32px; color:var(--muted); font-size:14px;">
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Unlimited verifications</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> 24/7 SLA & Dedicated Slack</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Custom Policy Configuration</li>
+            <li style="margin-bottom:12px;"><i class="fa-solid fa-check" style="color:var(--green); margin-right:8px;"></i> Full Audit CSV/JSON Export</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost" style="width:100%; justify-content:center;">Contact Sales</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AGENT VERIFICATION -->
+    <section>
+      <div class="section-label">Agent-Ready</div>
+      <h2 class="section-title">Built for the autonomous future</h2>
+      <div class="grid" style="grid-template-columns: 1fr 1fr;">
+        <div class="card">
+          <h3>Action Risk Assessment</h3>
+          <p>Your agent submits its intended action. Groundr verifies every supporting claim, assesses financial exposure, and returns a verdict.</p>
+          <pre><code>POST /agents/verify-action
+
+{
+  "agent_id": "billing-agent-001",
+  "intended_action": "refund_customer",
+  "action_parameters": {
+    "amount": 15000,
+    "currency": "USD"
+  },
+  "supporting_claims": [
+    {
+      "claim": "Refund policy allows 30-day returns",
+      "confidence": 0.88
+    }
+  ],
+  "domain": "finance"
+}</code></pre>
+        </div>
+        <div class="card">
+          <h3>Trust-Gated Response</h3>
+          <p>Every response includes the verification status of each claim, the agent's earned trust score, and a clear approve/block/review verdict.</p>
+          <pre><code>{
+  "safe_to_execute": false,
+  "risk_level": "HIGH",
+  "recommended_action": "HUMAN_REVIEW",
+  "blocking_reasons": [
+    "Claim could not be verified",
+    "Financial exposure $15,000 exceeds threshold"
+  ],
+  "agent_trust": {
+    "trust_score": 0.72,
+    "autonomy_level": "human_review"
+  },
+  "financial_exposure": 15000.00
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT FORM -->
+    <section id="contact">
+      <div class="section-label">Get Started</div>
+      <h2 class="section-title">Book a Demo</h2>
+      <div style="max-width:560px; margin:0 auto;">
+        <div class="card" style="padding:40px;">
+          <form id="demo-form" onsubmit="submitDemo(event)">
+            <div style="margin-bottom:20px;">
+              <label style="display:block; font-size:13px; font-weight:500; color:var(--ink-soft); margin-bottom:8px;">Company Name</label>
+              <input id="f-company" type="text" required placeholder="Acme Corp"
+                style="width:100%; background:var(--bg-raised); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--ink); font-family:var(--font-sans); font-size:14px;">
+            </div>
+            <div style="margin-bottom:20px;">
+              <label style="display:block; font-size:13px; font-weight:500; color:var(--ink-soft); margin-bottom:8px;">Work Email</label>
+              <input id="f-email" type="email" required placeholder="you@company.com"
+                style="width:100%; background:var(--bg-raised); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--ink); font-family:var(--font-sans); font-size:14px;">
+            </div>
+            <div style="margin-bottom:20px;">
+              <label style="display:block; font-size:13px; font-weight:500; color:var(--ink-soft); margin-bottom:8px;">Industry</label>
+              <select id="f-industry"
+                style="width:100%; background:var(--bg-raised); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--ink); font-family:var(--font-sans); font-size:14px;">
+                <option value="finance">Financial Services</option>
+                <option value="healthcare">Healthcare</option>
+                <option value="legal">Legal</option>
+                <option value="enterprise">Enterprise / SaaS</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div style="margin-bottom:20px;">
+              <label style="display:block; font-size:13px; font-weight:500; color:var(--ink-soft); margin-bottom:8px;">How are you using AI today?</label>
+              <textarea id="f-usecase" rows="3" placeholder="Customer support chatbot, internal copilot, automated reporting..."
+                style="width:100%; background:var(--bg-raised); border:1px solid var(--border); border-radius:10px; padding:12px 16px; color:var(--ink); font-family:var(--font-sans); font-size:14px; resize:vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px;">
+              Request Enterprise Demo →
+            </button>
+          </form>
+          <div id="demo-success" style="display:none; text-align:center; padding:40px 0;">
+            <div style="font-size:48px; margin-bottom:16px;">✅</div>
+            <h3 style="color:var(--ink); margin-bottom:8px;">Demo Requested</h3>
+            <p style="color:var(--muted);">We'll be in touch within 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>© <span id="footer-year"></span> groundr. From <strong>impiy technologies</strong>.</p>
+      <div class="footer-links">
+        <a href="/documentation">Documentation</a>
+        <a href="/reliability">Model Reliability</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/enterprise">Enterprise</a>
+        <a href="/docs">API Reference</a>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+      function calculateROI() {
+        const cost = parseFloat(document.getElementById('roi-input').value) || 0;
+        const annual = cost * 2.5 * 12;
+        document.getElementById('roi-result').textContent = '$' + annual.toLocaleString();
+      }
+
+      function submitDemo(e) {
+        e.preventDefault();
+        // In production, this would POST to an endpoint
+        document.getElementById('demo-form').style.display = 'none';
+        document.getElementById('demo-success').style.display = 'block';
+      }
+    </script>
+
+  </div>
+</body>
+
+</html>

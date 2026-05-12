@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /api/
+Sitemap: https://groundrai.com/sitemap.xml

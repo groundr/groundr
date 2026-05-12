@@ -1,0 +1,25 @@
+# Groundr domain-specific freshness policy.
+# Days of allowed age before a source is marked `is_outdated`.
+# A value of `null` or a missing key disables the outdated check for that domain.
+
+domains:
+  # Time-sensitive domains
+  pricing: 90
+  policy: 180
+  support_policy: 90
+  billing: 90
+  legal: 365
+  medical: 365
+  compliance: 180
+  regulation: 365
+  finance: 30
+  market_data: 1
+  news: 2
+  customer_support: 180
+
+  # Stable domains (no freshness requirement)
+  general: null
+  math: null
+  physics: null
+  geography: null
+  history: null

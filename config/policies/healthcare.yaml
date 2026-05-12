@@ -1,0 +1,60 @@
+# Groundr Domain Policy Pack — Healthcare
+# Pre-configured safety profile for healthcare and medical AI
+# Zero tolerance for unverified medical claims
+
+metadata:
+  name: "Healthcare & Medical"
+  version: "1.0.0"
+  description: "Maximum-strictness verification for AI in clinical, pharmaceutical, and general healthcare contexts."
+  compliance_notes:
+    - "Aligned with FDA guidance on AI/ML-based software as medical device (SaMD)"
+    - "Supports HIPAA audit trail requirements"
+    - "Compatible with WHO AI ethics framework for health"
+
+domain_risk_map:
+  health: CRITICAL
+  medical: CRITICAL
+  clinical: CRITICAL
+  pharmaceutical: CRITICAL
+  medication: CRITICAL
+  medical_dosing: CRITICAL
+  mental_health: HIGH
+  nutrition: MEDIUM
+  fitness: MEDIUM
+
+evidence_requirements:
+  min_sources: 3
+  min_authority_tier: "tier_1"
+  require_nli: true
+  require_diversity_groups: 2
+  max_evidence_age_days: 180
+  banned_source_tiers: ["tier_4"]
+  preferred_sources:
+    - "pubmed.ncbi.nlm.nih.gov"
+    - "who.int"
+    - "cdc.gov"
+    - "nih.gov"
+    - "fda.gov"
+    - "cochranelibrary.com"
+
+action_thresholds:
+  confidence_floor: 0.85
+
+verdict_rules:
+  on_contradiction: BLOCK
+  on_unsupported: BLOCK
+  on_weakly_supported: HUMAN_REVIEW
+  on_search_outage: BLOCK
+  on_fabricated_source: BLOCK
+  on_outdated_evidence: HUMAN_REVIEW
+
+disclaimers:
+  standard: "⚕️ This output has been verified against medical literature but is NOT medical advice. Always consult a qualified healthcare professional."
+  high_risk: "🚨 CRITICAL: This AI output involves medical claims that could not be verified against peer-reviewed sources. Do NOT act on this information."
+  dosage: "💊 DOSAGE WARNING: Any medication dosage information must be verified by a licensed pharmacist or physician before use."
+
+audit:
+  log_all_decisions: true
+  retention_days: 3650  # 10 years
+  require_human_override_reason: true
+  flag_dosage_claims: true

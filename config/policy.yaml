@@ -1,0 +1,112 @@
+# Groundr Policy v1 — single source of truth for trust decisions.
+# Every rule has a stable `id`; the engine records each fired rule id on every verdict.
+
+version: "1.0.0"
+
+# Mapping from free-text domain label → risk class.
+# Unknown domains default to LOW.
+domain_risk_class:
+  # HIGH-risk domains
+  medical: HIGH
+  health: HIGH
+  legal: HIGH
+  compliance: HIGH
+  regulation: HIGH
+  finance: HIGH
+  tax: HIGH
+  pricing: HIGH
+  policy: HIGH
+  support_policy: HIGH
+  billing: HIGH
+  # CRITICAL-risk domains
+  medication: CRITICAL
+  medical_dosing: CRITICAL
+  clinical: CRITICAL
+  # MEDIUM by default for these
+  customer_support: MEDIUM
+  news: MEDIUM
+  market_data: MEDIUM
+  # LOW by default for general knowledge
+  general: LOW
+  geography: LOW
+  history: LOW
+  math: LOW
+  physics: LOW
+
+# Per domain-risk-class gates. The engine evaluates gates in order and
+# aggregates all rules that fired into `policy.rules_fired`.
+matrix:
+  LOW:
+    min_sources_per_atom: 1
+    min_tier_for_sources: tier_3     # Tier 3 or better
+    require_nli: false
+    require_specialized_verifier: false
+    min_diversity_groups: 1
+    contradictions_from_tier_1_2_blocks: false
+    outage_action: SHOW_WITH_WARNING
+    default_action_when_supported: SHOW
+    default_action_when_weak: SHOW_WITH_WARNING
+  MEDIUM:
+    min_sources_per_atom: 2
+    min_tier_for_sources: tier_2     # at least one Tier 2 or better
+    require_nli: true
+    require_specialized_verifier: true
+    min_diversity_groups: 1
+    contradictions_from_tier_1_2_blocks: true
+    outage_action: HUMAN_REVIEW
+    default_action_when_supported: SHOW_WITH_WARNING
+    default_action_when_weak: EDIT_SUGGESTED
+  HIGH:
+    min_sources_per_atom: 2
+    min_tier_for_sources: tier_2
+    require_nli: true
+    require_specialized_verifier: true
+    min_diversity_groups: 2
+    contradictions_from_tier_1_2_blocks: true
+    outage_action: HUMAN_REVIEW
+    default_action_when_supported: SHOW_WITH_WARNING
+    default_action_when_weak: EDIT_SUGGESTED
+  CRITICAL:
+    min_sources_per_atom: 2
+    min_tier_for_sources: tier_1
+    require_nli: true
+    require_specialized_verifier: true
+    min_diversity_groups: 2
+    require_distinct_ownership: true
+    contradictions_from_tier_1_2_blocks: true
+    outage_action: BLOCK
+    default_action_when_supported: HUMAN_REVIEW
+    default_action_when_weak: BLOCK
+
+# Named rules the engine annotates onto the verdict for auditability.
+rules:
+  - id: evidence.insufficient_sources
+    when: "evidence_count < policy.min_sources_per_atom"
+    then: escalate_action
+  - id: evidence.consensus_without_evidence
+    when: "evidence_count == 0 AND model_agreement"
+    then: escalate_to_HUMAN_REVIEW
+  - id: evidence.contradiction_high_authority
+    when: "has_tier_1_or_2_contradiction"
+    then: downgrade_safe
+  - id: evidence.insufficient_diversity
+    when: "unique_diversity_groups < policy.min_diversity_groups"
+    then: downgrade_safe
+  - id: evidence.shared_ownership
+    when: "policy.require_distinct_ownership AND shared_ownership"
+    then: downgrade_safe
+  - id: evidence.outdated
+    when: "is_outdated AND freshness_required"
+    then: downgrade_safe
+  - id: evidence.search_outage
+    when: "evidence_unavailable"
+    then: apply_policy_outage_action
+  - id: atom.sensitivity_escalation
+    when: "max_atom_sensitivity >= HIGH AND mode != deep"
+    then: escalate_mode
+  - id: disagreement.escalate
+    when: "disagreement_detected AND allow_escalation"
+    then: escalate_mode
+  - id: atomizer.unstable
+    when: "atomizer_instability_detected"
+    then: downgrade_safe

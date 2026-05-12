@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generate Demo — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .demo-wrap {
+      max-width: 860px;
+      margin: 28px auto 48px;
+    }
+
+    .demo-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-raised);
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge.verified {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+
+    .badge.corrected {
+      background: rgba(56, 189, 248, 0.1);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.3);
+    }
+
+    .badge.unverifiable {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+
+    .badge.insufficient {
+      background: rgba(248, 113, 113, 0.08);
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .badge.refuted {
+      background: rgba(251, 146, 60, 0.1);
+      color: #fb923c;
+      border-color: rgba(251, 146, 60, 0.3);
+    }
+
+    .generated-content {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .generated-content p {
+      margin-bottom: 12px;
+    }
+
+    .correction-box {
+      background: rgba(248, 113, 113, 0.05);
+      border: 1px solid rgba(248, 113, 113, 0.2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .correction-box .wrong {
+      color: #f87171;
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .correction-box .right {
+      color: #4ade80;
+      display: flex;
+      gap: 8px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      font-size: 13px;
+    }
+
+    .meta-item {
+      background: var(--bg-raised);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-item span {
+      color: var(--muted);
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+
+    .citation {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .citation:hover {
+      color: var(--blue);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/documentation">Docs</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/verify-demo">Verify Demo</a>
+        <a href="/generate-demo" class="active">Generate Demo</a>
+      </div>
+    </nav>
+
+    <div class="demo-wrap">
+      <div class="section-label">Live Integration</div>
+      <h1 style="font-size: 36px; font-weight: 300; letter-spacing: -0.04em;">Generate Demo</h1>
+      <p style="color: var(--muted); margin-top: 8px;">See Truth-Augmented Generation in action. This endpoint
+        arbitrates facts in the background, corrects AI hallucinations automatically, and synthesizes polished,
+        fact-checked content.</p>
+
+      <div class="demo-card">
+        <div style="margin-bottom: 16px;">
+          <label class="section-label" style="display:block; margin-bottom:6px;">Prompt</label>
+          <textarea id="prompt">Write a short essay about the current President Zambia.</textarea>
+        </div>
+
+        <div class="row">
+          <div style="flex:1;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">Format</label>
+            <select id="format">
+              <option value="essay" selected>Essay</option>
+              <option value="summary">Summary</option>
+              <option value="bullet_points">Bullet Points</option>
+              <option value="report">Report</option>
+              <option value="answer">Direct Answer</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">Tone</label>
+            <select id="tone">
+              <option value="professional" selected>Professional</option>
+              <option value="casual">Casual</option>
+              <option value="academic">Academic</option>
+            </select>
+          </div>
+          <div style="flex:1;">
+            <label class="section-label" style="display:block; margin-bottom:6px;">API key (optional)</label>
+            <input id="apiKey" placeholder="X-API-Key">
+          </div>
+        </div>
+
+        <div class="row" style="margin-top: 18px;">
+          <button id="generateBtn" class="btn btn-primary">Generate Content</button>
+          <span style="color:var(--muted); font-size:12px; margin-left: 12px;"><i class="fa-solid fa-clock"></i> This
+            performs deep arbitration and synthesis. It may take 10-30 seconds.</span>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingCard" class="demo-card" style="display:none; text-align:center; padding: 40px;">
+        <i class="fa-solid fa-circle-notch fa-spin"
+          style="font-size: 32px; color: var(--blue); margin-bottom: 16px;"></i>
+        <h3 style="margin-bottom: 8px;">Synthesizing Truth</h3>
+        <p style="color: var(--muted); font-size: 14px;" id="loadingText">Extracting facts → Arbitrating models →
+          Gathering evidence</p>
+      </div>
+
+      <!-- Result State -->
+      <div id="resultCard" class="demo-card" style="display:none;">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+          <div>
+            <strong>Status:</strong> <span id="statusBadge" class="badge"></span>
+          </div>
+          <div style="color: var(--muted); font-size: 13px;">
+            <i class="fa-solid fa-bolt"></i> <span id="latencyText"></span>
+          </div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span>Confidence</span>
+            <strong id="confidenceText"></strong>
+          </div>
+          <div class="meta-item">
+            <span>AI Models</span>
+            <strong id="modelsText"></strong>
+          </div>
+          <div class="meta-item">
+            <span>Web Sources</span>
+            <strong id="sourcesText"></strong>
+          </div>
+        </div>
+
+        <div id="correctionsContainer"></div>
+
+        <div class="generated-content" id="contentOutput"></div>
+
+        <div style="margin-top: 24px;">
+          <h4
+            style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px;">
+            Citations & Evidence</h4>
+          <div id="citationsContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const generateBtn = document.getElementById('generateBtn');
+    const loadingCard = document.getElementById('loadingCard');
+    const resultCard = document.getElementById('resultCard');
+    const loadingText = document.getElementById('loadingText');
+
+    const loadingStates = [
+      "Extracting facts...",
+      "Running multi-model arbitration...",
+      "Gathering live SerperAPI evidence...",
+      "Running Deep NLI contradiction checks...",
+      "Synthesizing final verified content..."
+    ];
+
+    let loadingInterval;
+
+    function headers() {
+      const key = document.getElementById('apiKey').value.trim();
+      return {
+        'Content-Type': 'application/json',
+        ...(key ? { 'X-API-Key': key } : {})
+      };
+    }
+
+    async function generate() {
+      generateBtn.disabled = true;
+      generateBtn.textContent = 'Generating...';
+
+      resultCard.style.display = 'none';
+      loadingCard.style.display = 'block';
+
+      let stateIdx = 0;
+      loadingText.textContent = loadingStates[0];
+      loadingInterval = setInterval(() => {
+        stateIdx = (stateIdx + 1) % loadingStates.length;
+        loadingText.textContent = loadingStates[stateIdx];
+      }, 3500);
+
+      try {
+        const body = {
+          prompt: document.getElementById('prompt').value.trim(),
+          format: document.getElementById('format').value,
+          tone: document.getElementById('tone').value,
+          max_words: 400,
+          mode: "fast"
+        };
+
+        const res = await fetch('/generate', {
+          method: 'POST',
+          headers: headers(),
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        render(data);
+      } catch (err) {
+        alert(`Generation failed: ${err.message}`);
+        loadingCard.style.display = 'none';
+      } finally {
+        clearInterval(loadingInterval);
+        generateBtn.disabled = false;
+        generateBtn.textContent = 'Generate Content';
+      }
+    }
+
+    function render(data) {
+      loadingCard.style.display = 'none';
+      resultCard.style.display = 'block';
+
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = data.grounding_status;
+      badge.className = `badge ${data.grounding_status}`;
+
+      document.getElementById('latencyText').textContent = `${(data.latency_ms / 1000).toFixed(1)}s`;
+      document.getElementById('confidenceText').textContent = `${(data.confidence_score * 100).toFixed(0)}%`;
+      document.getElementById('modelsText').textContent = `${data.models_consulted} models`;
+      document.getElementById('sourcesText').textContent = `${data.sources_used} sources`;
+
+      // Render Corrections
+      const corrContainer = document.getElementById('correctionsContainer');
+      corrContainer.innerHTML = '';
+      if (data.corrections_made && data.corrections_made.length > 0) {
+        const title = document.createElement('h4');
+        title.style.marginTop = '16px';
+        title.style.fontSize = '13px';
+        title.style.color = '#f87171';
+        title.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Hallucinations Automatically Corrected';
+        corrContainer.appendChild(title);
+
+        data.corrections_made.forEach(c => {
+          const box = document.createElement('div');
+          box.className = 'correction-box';
+          box.innerHTML = `
+            <div class="wrong"><i class="fa-solid fa-xmark" style="margin-top:3px;"></i> <div><strong>Model Claim:</strong> ${c.wrong_claim}</div></div>
+            <div class="right"><i class="fa-solid fa-check" style="margin-top:3px;"></i> <div><strong>Verified Fact:</strong> ${c.correct_fact}</div></div>
+          `;
+          corrContainer.appendChild(box);
+        });
+      }
+
+      // Render Content
+      const content = document.getElementById('contentOutput');
+      // basic markdown bold parsing
+      let htmlContent = data.content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      // basic bullet point parsing
+      htmlContent = htmlContent.replace(/^\* (.*$)/gim, '• $1');
+      content.innerHTML = htmlContent;
+
+      // Render Citations
+      const citeContainer = document.getElementById('citationsContainer');
+      citeContainer.innerHTML = '';
+      if (data.citations && data.citations.length > 0) {
+        data.citations.forEach((c, idx) => {
+          const a = document.createElement('a');
+          a.href = c.url;
+          a.target = "_blank";
+          a.className = 'citation';
+          a.innerHTML = `[${idx + 1}] ${c.title} <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px; margin-left:4px;"></i>`;
+          citeContainer.appendChild(a);
+        });
+      } else {
+        citeContainer.innerHTML = '<span style="color:var(--muted); font-size:13px;">No external citations needed/available.</span>';
+      }
+    }
+
+    generateBtn.addEventListener('click', generate);
+  </script>
+</body>
+
+</html>

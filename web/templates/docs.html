@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Groundr Documentation — Learn how to connect to the RNP AI arbitration system.">
+  <title>Documentation — groundr</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- NAV -->
+    <nav>
+      <a href="/" class="logo">
+        <span class="logo-text">gr<span class="c-green">o</span>un<span class="c-blue">d</span>r</span>
+        <span class="logo-dot"></span>
+      </a>
+      <button class="nav-toggle" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" aria-label="Menu"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/documentation" class="active">Docs</a>
+        <a href="/analytics">Analytics</a>
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Dashboard</a>
+        {% else %}
+          <a href="/login" class="btn btn-ghost" style="padding:6px 16px;font-size:13px;">Login</a>
+          <a href="/signup" class="btn btn-primary" style="padding:6px 16px;font-size:13px;">Sign Up</a>
+        {% endif %}
+      </div>
+    </nav>
+
+    <div class="docs-container">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <ul>
+          <li><a href="#overview" class="active">Overview</a></li>
+          <li><a href="#quickstart">Quick Start</a></li>
+          <li><a href="/generate-demo">Generate Demo</a></li>
+          <li><a href="/verify-demo">Verify Demo</a></li>
+          <li><a href="#authentication">Authentication</a></li>
+          <li><a href="#system-architecture">Architecture</a></li>
+          <li><a href="#generate-api">Generate API (New)</a></li>
+          <li><a href="#verify-v1-api">Verify v1 API</a></li>
+          <li><a href="#legacy-api">Legacy API</a></li>
+          <li><a href="#engine-api">Engine API</a></li>
+          <li><a href="#websocket">WebSocket</a></li>
+          <li><a href="#algorithms">Algorithms</a></li>
+          <li><a href="#strategies">Strategies</a></li>
+          <li><a href="#evidence">Evidence &amp; Grounding</a></li>
+          <li><a href="#risk-levels">Risk Levels</a></li>
+          <li><a href="#deployment">Deployment</a></li>
+        </ul>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content">
+
+        <!-- OVERVIEW -->
+        <section id="overview" style="padding-top:0">
+          <h1>Documentation</h1>
+          <p>Groundr is an AI reliability and arbitration platform built on the <strong>Reality Negotiation Protocol
+              (RNP)</strong>. It answers one question for developers: <em>"Can I safely show this AI output to my
+              users?"</em></p>
+          <p>The system forces multiple AI models to <strong>debate</strong> each other using evidence, then uses
+            mathematical arbitration to determine verified truth. Every disagreement is logged, every agent builds a
+            reputation, and every claim is grounded in external proof.</p>
+        </section>
+
+        <!-- QUICK START -->
+        <section id="quickstart">
+          <h2>Quick Start</h2>
+          <p>Get Groundr running locally in under 2 minutes:</p>
+
+          <h3>1. Clone &amp; Install</h3>
+          <pre><code>git clone https://github.com/your-org/groundr.git
+cd groundr
+pip install -r requirements.txt</code></pre>
+
+          <h3>2. Configure Environment</h3>
+          <p>Copy the example environment file and add your API keys:</p>
+          <pre><code>cp .env.example .env
+# Edit .env with your keys:
+# OPENAI_API_KEY=sk-...
+# ANTHROPIC_API_KEY=sk-ant-...
+# GOOGLE_API_KEY=AI...</code></pre>
+
+          <h3>3. Start the Server</h3>
+          <pre><code>uvicorn api.main:app --reload --port 8000</code></pre>
+          <p>Visit <code>http://localhost:8000</code> for the landing page, or <code>http://localhost:8000/docs</code>
+            for the interactive API explorer.</p>
+
+          <h3>4. Make Your First Request (Verify v1)</h3>
+          <pre><code>curl -X POST http://localhost:8000/v1/verify \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: rnp_your_secret_key" \
+  -d '{
+    "query": "Does the EU Pro plan include feature X?",
+    "domain": "policy",
+    "mode": "balanced",
+    "outputs": [
+      {"model":"gpt-4o","provider":"openai","claim":"Yes, it is included.","confidence":0.90},
+      {"model":"claude-3-5-sonnet","provider":"anthropic","claim":"No, it is not included.","confidence":0.86}
+    ]
+  }'</code></pre>
+        </section>
+
+        <!-- AUTHENTICATION -->
+        <section id="authentication">
+          <h2>Authentication</h2>
+          <p><strong>Production:</strong> API key is required via <code>X-API-Key</code>.</p>
+          <p><strong>Development:</strong> local environments may allow relaxed auth depending on
+            <code>GROUNDR_ENV</code>.</p>
+          <p><strong>Verify v1 HTTP routes</strong> (including <code>GET /v1/kpis</code>, <code>GET /v1/audit/{tenant_id}</code>,
+            <code>POST /v1/verify</code>) follow the same rule: when <code>GROUNDR_ENV=production</code>, a valid
+            <code>X-API-Key</code> is required; in development the server may accept requests without a key so local tools
+            and the analytics page can call KPIs from the browser.</p>
+          <pre><code>X-API-Key: rnp_your_secret_key</code></pre>
+          <p>Provider feedback reports require a separate provider token:</p>
+          <pre><code>X-Provider-Token: grv-prov-...</code></pre>
+          <p>BYOK headers are supported per request:</p>
+          <pre><code>X-BYOK-OpenAI: sk-...
+X-BYOK-Anthropic: sk-ant-...
+X-BYOK-Google: AI...
+X-BYOK-XAI: xai-...
+X-BYOK-Brave: brave-...
+X-BYOK-Goggles: https://my-goggles-config</code></pre>
+          <p>Generate keys using the included utility:</p>
+          <pre><code>python manage_keys.py generate --name "my-app"
+python manage_keys.py list
+python manage_keys.py revoke rnp_abc123</code></pre>
+        </section>
+
+        <!-- ARCHITECTURE -->
+        <section id="system-architecture">
+          <h2>System Architecture</h2>
+          <p>Groundr exposes two related surfaces: <strong>Verify v1</strong> (<code>POST /v1/verify</code>) is the
+            production trust contract. The <strong>legacy negotiation engine</strong> (<code>/agents</code>,
+            <code>/negotiate</code>, WebSocket) remains available for experiments and older integrations.</p>
+
+          <h3>Verify v1 stack (production contract)</h3>
+          <ul>
+            <li><code>src/verify_orchestrator.py</code> — end-to-end verify pipeline</li>
+            <li><code>src/verify_schemas.py</code> — frozen request/response models</li>
+            <li><code>src/policy_engine.py</code> and <code>config/policy.yaml</code> — declarative trust decisions</li>
+            <li><code>src/atoms.py</code> — claim atomization</li>
+            <li><code>src/brave_research.py</code> — evidence retrieval</li>
+            <li><code>api/v1_verify.py</code> — public HTTP routes for Verify v1</li>
+          </ul>
+
+          <h3>Legacy negotiation engine</h3>
+          <p>Four primary components backing the engine API and WebSocket:</p>
+
+          <div class="grid" style="grid-template-columns:1fr 1fr; margin-top:24px;">
+            <div class="card">
+              <div class="card-icon green"><i class="fa-solid fa-brain"></i></div>
+              <h3>Negotiation Engine</h3>
+              <p><code>src/rnp_core.py</code> — The brain. Collects assertions, detects conflicts using proprietary
+                semantic analysis, and executes negotiation strategies.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon blue"><i class="fa-solid fa-satellite-dish"></i></div>
+              <h3>Evidence Gatherer</h3>
+              <p><code>src/evidence_gatherer.py</code> — Interfaces with web search APIs to pull live
+                evidence. Automatically identifies Truth Anchors from high-authority domains.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon amber"><i class="fa-solid fa-link"></i></div>
+              <h3>Model Broker</h3>
+              <p><code>src/broker.py</code> — Normalizes API calls to OpenAI, Anthropic, and Gemini so all models
+                communicate using the same Assertion format.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon green"><i class="fa-solid fa-database"></i></div>
+              <h3>Persistence Layer</h3>
+              <p><code>api/database.py</code> — SQLAlchemy-based storage for agents, assertions, conflicts, and results.
+                Supports SQLite (dev) and PostgreSQL (prod).</p>
+            </div>
+          </div>
+
+          <h3>Data Flow</h3>
+          <pre><code>User Query
+  → Model Broker (queries GPT-4, Claude, Gemini in parallel)
+    → Assertions submitted to Negotiation Engine
+      → Evidence Gatherer pulls live web sources
+        → Conflict Detection (semantic similarity)
+          → Arbitration (40/60 Rule + Truth Anchors)
+            → Shared Reality (verified answer returned)</code></pre>
+        </section>
+
+        <!-- GENERATE API -->
+        <section id="generate-api">
+          <h2>Truth-Augmented Generation API</h2>
+          <p>The <code>/generate</code> endpoint provides a complete "Truth-in, Content-out" pipeline. It takes a prompt, arbitrates facts behind the scenes, corrects any detected AI hallucinations using live web evidence, and synthesizes polished, fact-checked content in your requested format.</p>
+          
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/generate</span>
+            <p>Generate polished, truth-grounded content.</p>
+            <pre><code>{
+  "prompt": "Write a short essay on Bitcoin",
+  "format": "essay",           // essay, summary, bullet_points, report, answer
+  "tone": "professional",      // professional, casual, academic
+  "max_words": 500,
+  "mode": "fast"               // fast, balanced, deep
+}</code></pre>
+            <p><strong>Response:</strong></p>
+            <pre><code>{
+  "content": "Bitcoin, a digital cryptocurrency...",
+  "format": "essay",
+  "grounding_status": "corrected", // verified, corrected, or unverifiable
+  "corrections_made": [
+    {
+      "wrong_claim": "Bitcoin is backed by gold",
+      "correct_fact": "Bitcoin is not backed by physical assets",
+      "source": "https://investopedia.com/..."
+    }
+  ],
+  "confidence_score": 0.95,
+  "citations": [
+    {
+      "id": "src_1",
+      "url": "https://investopedia.com/...",
+      "title": "Bitcoin Definition",
+      "trust_tier": "tier_2",
+      "snippet": "..."
+    }
+  ],
+  "sources_used": 4,
+  "models_consulted": 3,
+  "factual_queries": ["What is Bitcoin?", "What is Bitcoin backed by?"],
+  "latency_ms": 14000
+}</code></pre>
+            <p><strong>Key Concept: Hallucination Correction.</strong> If the internal arbitration models hallucinate a fact (e.g. they all claim the current US President is Joe Biden), the grounding engine detects the contradiction with web evidence, flags the claim as `CRITICAL`, and extracts the true fact (Donald Trump). The synthesis engine is then forced to use the <em>corrected</em> fact in the final content. These corrections are returned in the <code>corrections_made</code> array for transparency.</p>
+          </div>
+        </section>
+
+        <!-- VERIFY V1 API -->
+        <section id="verify-v1-api">
+          <h2>Verify v1 API (Primary)</h2>
+          <p>The primary product surface for production integrations. Authoritative JSON models:
+            interactive schema at <a href="/docs">/docs</a> (OpenAPI), or <code>src/verify_schemas.py</code> in the repo.</p>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/v1/verify</span>
+            <p>Submit one or more model outputs and receive a structured trust verdict with explicit action guidance.</p>
+            <p>Optional request fields include <code>domain_risk_class</code>, <code>tenant_id</code>,
+              <code>allow_escalation</code>, and <code>policy_overrides</code>; each output may include
+              <code>cited_sources</code> (URLs).</p>
+            <pre><code>{
+  "query": "Does the EU Pro plan include feature X?",
+  "domain": "policy",
+  "mode": "balanced",
+  "outputs": [
+    {"model":"gpt-4o","provider":"openai","claim":"Yes...","confidence":0.90},
+    {"model":"claude-3-5-sonnet","provider":"anthropic","claim":"No...","confidence":0.86}
+  ]
+}</code></pre>
+            <p><strong>Response (illustrative; arrays/objects may be longer in production):</strong></p>
+            <pre><code>{
+  "schema_version": "1.0.0",
+  "run_id": "v_ab12cd34ef56",
+  "created_at": "2026-01-15T12:00:00+00:00",
+  "safe_to_display": false,
+  "risk_level": "HIGH",
+  "recommended_action": "HUMAN_REVIEW",
+  "confidence_score": 0.42,
+  "consensus_claim": "",
+  "warnings": ["Multiple models disagree on material facts."],
+  "failure_modes": [
+    {
+      "kind": "search_outage",
+      "description": "Live evidence fetch degraded.",
+      "severity": "HIGH",
+      "related_atom_ids": ["a_abc123def0"]
+    }
+  ],
+  "blocked_atoms": [],
+  "edit_suggestions": [],
+  "atoms": [
+    {
+      "id": "a_abc123def0",
+      "text": "The EU Pro plan includes feature X.",
+      "type": "fact",
+      "sensitivity": "medium",
+      "source_models": ["gpt-4o"]
+    }
+  ],
+  "atom_verdicts": [
+    {
+      "atom_id": "a_abc123def0",
+      "status": "conflicting",
+      "authority_summary": {"tier_1": 0, "tier_2": 1, "tier_3": 0, "tier_4": 0},
+      "nli_summary": {"entailment": 0, "contradiction": 1, "neutral": 0},
+      "diversity_groups": 1,
+      "freshness_ok": true,
+      "notes": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e_xyz789",
+      "url": "https://example.com/pricing",
+      "hostname": "example.com",
+      "authority_tier": "tier_2",
+      "diversity_group": "example.com",
+      "title": "",
+      "snippet": "...",
+      "relevance": 0.71,
+      "nli_label": "contradiction",
+      "nli_confidence": 0.82,
+      "is_outdated": false
+    }
+  ],
+  "models_used": ["gpt-4o", "claude-3-5-sonnet"],
+  "policy": {
+    "version": "1.0.0",
+    "rules_fired": ["evidence.search_outage"],
+    "domain_risk_class": "HIGH",
+    "mode_used": "balanced",
+    "escalated": false,
+    "escalation_reason": null
+  },
+  "uncertainty": {
+    "disclaimer": "Groundr reduces risk by arbitrating AI outputs and checking sources; it does not guarantee factual truth.",
+    "notes": ["Review cited sources before acting."]
+  },
+  "atomizer_version": "1.0.0",
+  "latency_ms": 1840,
+  "cost_estimate_cents": 0.0
+}</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/v1/verify/{run_id}/override</span>
+            <p>Record what the user did after seeing the verdict. Powers override-rate KPI.</p>
+            <pre><code>{"user_action_taken": "HUMAN_REVIEW"}</code></pre>
+            <p>Use <code>user_action_taken</code> to describe the <strong>host product action</strong>. Common pattern:
+              when the user explicitly followed Groundr, send the same string as <code>recommended_action</code> from the
+              verify response (<code>SHOW</code>, <code>SHOW_WITH_WARNING</code>, <code>EDIT_SUGGESTED</code>,
+              <code>HUMAN_REVIEW</code>, or <code>BLOCK</code>). Send <code>IGNORED</code> when the user dismissed or
+              overrode Groundr's guidance (not an enum value on the verify response, but accepted here for analytics).</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/v1/kpis</span>
+            <p>Returns operational trust KPIs (false-safe rate, interception rate, action mix, override rate, p95 latency).
+              See <a href="#authentication">Authentication</a> for when <code>X-API-Key</code> is required.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/v1/audit/{tenant_id}</span>
+            <p>Tenant-scoped decision replay export for governance and compliance review.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/v1/providers/me/report</span>
+            <p>Provider-isolated feedback report. Requires <code>X-Provider-Token</code>.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/v1/health</span>
+            <p>Health and schema/policy version metadata for the v1 stack.</p>
+          </div>
+        </section>
+
+        <!-- LEGACY API -->
+        <section id="legacy-api">
+          <h2>Legacy API</h2>
+          <p><strong>Legacy compatibility endpoints</strong> are still available but are no longer the primary integration path.</p>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/validate/query</span>
+            <p>Legacy query arbitration endpoint.</p>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/validate/</span>
+            <p>Legacy multi-output validation endpoint.</p>
+          </div>
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/validate/health</span>
+            <p>Legacy health endpoint.</p>
+          </div>
+
+          <h3>Migration guide</h3>
+          <pre><code>POST /validate/query             -> POST /v1/verify (supply outputs[] or host-generated drafts)
+GET  /validate/health            -> GET  /v1/health
+legacy UI verdict parsing        -> use recommended_action + policy.rules_fired + uncertainty.notes</code></pre>
+        </section>
+
+        <!-- ENGINE API -->
+        <section id="engine-api">
+          <h2>Engine API</h2>
+          <p>Low-level endpoints for direct interaction with the negotiation engine.</p>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/agents</span>
+            <p>Register a new AI agent with the negotiation engine.</p>
+            <pre><code>{
+  "agent_id": "gpt-4",
+  "name": "GPT-4 Turbo",
+  "expertise": {"geography": 0.9, "finance": 0.85}
+}</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/agents</span>
+            <p>List all registered agents with reputation info, wins, losses, and active assertions.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/agents/{agent_id}/reputation</span>
+            <p>Get detailed reputation breakdown for a specific agent, including win rate and expertise scores.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/assertions</span>
+            <p>Submit an assertion from a registered agent.</p>
+            <pre><code>{
+  "agent_id": "gpt-4",
+  "domain": "geography",
+  "claim": "Lusaka is the capital of Zambia",
+  "confidence": 0.98,
+  "evidence": [
+    {
+      "source": "https://en.wikipedia.org/wiki/Zambia",
+      "reliability": 0.85,
+      "verification_tier": "verified",
+      "is_truth_anchor": false
+    }
+  ]
+}</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-post">POST</span>
+            <span class="endpoint-path">/negotiate</span>
+            <p>Trigger the full negotiation pipeline: detect conflicts and resolve them. Supports all strategies.</p>
+            <pre><code>{
+  "strategy": "majority_vote"
+}
+// Valid strategies: "majority_vote", "bayesian_update", "weighted_consensus"</code></pre>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/shared-reality</span>
+            <p>Retrieve the current "Shared Reality" — all verified, arbitrated truths across all domains.</p>
+          </div>
+
+          <div class="endpoint">
+            <span class="endpoint-method method-get">GET</span>
+            <span class="endpoint-path">/conflicts</span>
+            <p>List all detected conflicts with semantic similarity scores between competing claims.</p>
+          </div>
+        </section>
+
+        <!-- WEBSOCKET -->
+        <section id="websocket">
+          <h2>WebSocket API</h2>
+          <p>Connect to <code>ws://localhost:8000/ws/negotiate</code> for real-time streaming of negotiation events.</p>
+          <h3>Events Received</h3>
+          <ul>
+            <li><strong>agent_registered</strong> — When a new agent joins</li>
+            <li><strong>assertion_submitted</strong> — When a new claim is made</li>
+            <li><strong>negotiation_complete</strong> — When arbitration finishes with results</li>
+          </ul>
+          <h3>Commands</h3>
+          <pre><code>// Trigger a negotiation
+{"action": "negotiate", "strategy": "bayesian_update"}
+
+// Get current system status
+{"action": "status"}</code></pre>
+          <h3>JavaScript Example</h3>
+          <pre><code>const ws = new WebSocket('ws://localhost:8000/ws/negotiate');
+
+ws.onmessage = (event) => {
+  const data = JSON.parse(event.data);
+
+  if (data.event === 'negotiation_complete') {
+    console.log(`Resolved ${data.total_conflicts} conflicts`);
+  }
+};
+
+// Trigger negotiation
+ws.send(JSON.stringify({
+  action: 'negotiate',
+  strategy: 'majority_vote'
+}));</code></pre>
+        </section>
+
+        <!-- ALGORITHMS -->
+        <section id="algorithms">
+          <h2>Core Algorithms</h2>
+
+          <div class="algo-box">
+            <h4><i class="fa-solid fa-calculator"></i> Evidence-First Scoring</h4>
+            <div class="algo-formula">Score = 0.4 × Confidence + 0.6 × Evidence</div>
+            <p>A proprietary formula ensures evidence always outweighs raw model confidence. Unsupported claims are
+              systematically down-ranked, regardless of how confident the model appears.
+            </p>
+          </div>
+
+          <div class="algo-box">
+            <h4><i class="fa-solid fa-anchor"></i> Truth Anchor Multiplier</h4>
+            <div class="algo-formula">Effective Reliability = f(Base Reliability, Authority Bonus)</div>
+            <p>When evidence comes from a high-authority source, it receives a significant
+              reliability bonus. This creates a "gravity well" for verified truth, allowing a single well-sourced
+              minority claim to defeat an unsourced majority.</p>
+          </div>
+
+          <div class="algo-box">
+            <h4><i class="fa-solid fa-shield-halved"></i> Hallucination Snowball Detection</h4>
+            <div class="algo-formula">If Avg Evidence Weight of Consensus is below threshold → FLAG WARNING</div>
+            <p>When all models agree but none have evidence, Groundr flags it as a "Consensus Hallucination." This
+              prevents the dangerous scenario where multiple AI models reinforce each others' lies because they share
+              the same training data bias.</p>
+          </div>
+
+          <div class="algo-box">
+            <h4><i class="fa-solid fa-chart-line-down"></i> Temporal Decay</h4>
+            <div class="algo-formula">Decayed Confidence = Confidence × decay_factor(time_elapsed)</div>
+            <p>Claims lose confidence over time, encouraging frequent re-validation. This prevents stale assertions from
+              persisting in the Shared Reality when newer, more accurate information becomes available.</p>
+          </div>
+        </section>
+
+        <!-- STRATEGIES -->
+        <section id="strategies">
+          <h2>Negotiation Strategies</h2>
+          <div class="grid" style="grid-template-columns:1fr;">
+            <div class="card">
+              <h3>Majority Vote</h3>
+              <p>The most common cluster of semantically similar claims wins. Enhanced with evidence-awareness: if the
+                majority cluster's average evidence weight is below 0.3, a "Consensus Hallucination" warning is
+                triggered. A minority with a Truth Anchor can override the majority.</p>
+            </div>
+            <div class="card">
+              <h3>Bayesian Update</h3>
+              <p>Uses agent reputation as a prior and evidence as the likelihood function. Agents with higher win rates
+                get more weight, but evidence can still override reputation. Best for domains requiring long-term
+                expertise tracking.</p>
+            </div>
+            <div class="card">
+              <h3>Weighted Consensus</h3>
+              <p>Direct weighting based on pre-defined expertise scores per domain. Useful when you know which models
+                excel in specific areas (e.g., GPT-4 for code, Gemini for multimodal).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- EVIDENCE -->
+        <section id="evidence">
+          <h2>Evidence &amp; Grounding</h2>
+          <p>Groundr supports three tiers of evidence verification:</p>
+          <div class="grid" style="grid-template-columns:1fr 1fr 1fr; margin-top:24px;">
+            <div class="card">
+              <div class="card-icon green"><i class="fa-solid fa-circle-check"></i></div>
+              <h3>Verified</h3>
+              <p>Evidence from external, authoritative sources that have been cross-referenced. Highest reliability.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <h3>Self-Reported</h3>
+              <p>Evidence provided by the agent itself without external verification. Moderate reliability.</p>
+            </div>
+            <div class="card">
+              <div class="card-icon red"><i class="fa-solid fa-circle-xmark"></i></div>
+              <h3>Unverified</h3>
+              <p>No evidence provided. Lowest reliability — the agent is making a claim purely on internal knowledge.
+              </p>
+            </div>
+          </div>
+
+          <h3>Truth Anchor Sources</h3>
+          <p>The following domains are automatically flagged as Truth Anchors with a 1.5× reliability bonus:</p>
+          <pre><code>.gov domains     — Government sources
+reuters.com      — Reuters news agency
+nature.com       — Nature research journal
+who.int          — World Health Organization
+worldbank.org    — World Bank
+un.org           — United Nations
+nasa.gov         — NASA
+esa.int          — ESA</code></pre>
+        </section>
+
+        <!-- RISK LEVELS -->
+        <section id="risk-levels">
+          <h2>Risk Levels</h2>
+          <p>Every validation response includes a risk assessment:</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Level</th>
+                <th>Confidence</th>
+                <th>Criteria</th>
+                <th>Recommendation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-green">LOW</span></td>
+                <td>Confidence ≥ 0.8</td>
+                <td>High agreement, strong evidence (ratio ≤ 0.2)</td>
+                <td>Safe to display to users</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-amber">MEDIUM</span></td>
+                <td>0.6 – 0.8</td>
+                <td>Partial agreement or moderate evidence (ratio ≤ 0.5)</td>
+                <td>Display with disclaimer</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">HIGH</span></td>
+                <td>0.4 – 0.6</td>
+                <td>Conflict detected, weak evidence</td>
+                <td>Do not display without review</td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">CRITICAL</span></td>
+                <td>&lt; 0.40</td>
+                <td>Consensus hallucination suspected</td>
+                <td>Block output entirely</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- DEPLOYMENT -->
+        <section id="deployment">
+          <h2>Deployment</h2>
+          <h3>Docker</h3>
+          <pre><code># Build and run with Docker Compose
+docker-compose up --build
+
+# The API will be available at http://localhost:8000</code></pre>
+
+          <h3>Environment Variables</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Variable</th>
+                <th>Description</th>
+                <th>Required</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>OPENAI_API_KEY</code></td>
+                <td>OpenAI API key for GPT models</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td><code>ANTHROPIC_API_KEY</code></td>
+                <td>Anthropic API key for Claude</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td><code>GOOGLE_API_KEY</code></td>
+                <td>Google API key for Gemini</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td><code>DATABASE_URL</code></td>
+                <td>PostgreSQL connection string</td>
+                <td>Production only</td>
+              </tr>
+              <tr>
+                <td><code>BRAVE_SEARCH_API_KEY</code></td>
+                <td>Brave Search for evidence gathering</td>
+                <td>Optional</td>
+              </tr>
+              <tr>
+                <td><code>SERPAPI_KEY</code></td>
+                <td>SerpAPI for evidence gathering</td>
+                <td>Optional</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>© <span class="footer-year"></span> groundr. From <strong>Impiy Technologies</strong>.</p>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/analytics">Analytics</a>
+        <a href="/docs">API Reference</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Active sidebar highlighting -->
+  <script>
+    const sections = document.querySelectorAll('section[id]');
+    const links = document.querySelectorAll('.sidebar a');
+
+    function updateActive() {
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 100;
+        if (window.scrollY >= top) current = section.getAttribute('id');
+      });
+      links.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    }
+
+    window.addEventListener('scroll', updateActive);
+    updateActive();
+    document.querySelectorAll('.footer-year').forEach(el => el.textContent = new Date().getFullYear());
+  </script>
+</body>
+
+</html>
